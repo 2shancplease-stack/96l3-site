@@ -750,3 +750,26 @@ header .header-actions .site-controls{margin:0!important;padding-left:13px!impor
 #buyModal.spoofer-checkout .paid-guide-head small{color:#bd9fdd}
 #buyModal.spoofer-checkout .paid-steps b{background:#745091;color:#fff}
 #buyModal.spoofer-checkout .paid-discord{background:#8152b8;border-color:#a379ce;color:#fff}
+
+
+/* ULTRA PACK catalog and Discord checkout. */
+.services .cards .opti-ultra{
+  background:radial-gradient(ellipse at 92% 6%,#207ba44a,transparent 58%),linear-gradient(145deg,#13354b,#0d2536)!important;
+  border-color:#4b9eb6!important;
+}
+.services .opti-ultra .badge{color:#d2f5ff;border-color:#548fa6;background:#1f4a61}
+.services .opti-ultra .opti-eyebrow,.services .opti-ultra li::before{color:#89d8ee}
+.services .opti-ultra .buy{background:#1b6d84!important;border-color:#5fadc4!important;color:#fff}
+.services .opti-ultra .buy:hover{background:#237d96!important}
+#buyModal.discord-order #paidBtn,#buyModal.discord-order #funpayBtn{display:none!important}
+#buyModal.discord-order .modal-actions>a.secondary{background:#146dff;border-color:#5596ff;color:#fff}
+
+
+/* Keep the tier button beside the price in either mode. */
+.services .cards [data-opti-switch] [data-opti-variant][hidden]{display:none!important}
+.opti-switch-price{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.services .opti-switch-price .price{min-width:0;margin-right:0}
+.opti-variant-toggle{flex:0 0 auto;min-height:36px;padding:8px 16px;font:inherit;font-size:11px;font-weight:800;letter-spacing:.08em;color:#d0eeff;background:#152f4b;border:1px solid #416f97;cursor:pointer}
+.opti-variant-toggle:hover{background:#234e70;border-color:#78b5e0}
+[data-opti-selected="ultra"] .opti-variant-toggle{color:#102d40;background:#9bdfee;border-color:#9bdfee}
+.opti-variant-toggle:focus-visible{outline:2px solid #a8e9ff;outline-offset:3px}
