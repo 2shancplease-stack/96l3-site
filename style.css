@@ -713,23 +713,23 @@ header .header-actions .site-controls{margin:0!important;padding-left:13px!impor
 @media(max-width:480px){#buyModal .modal-box{padding:30px 22px}#buyModal h2{font-size:25px;padding-right:20px}#buyModal #checkoutIntro{font-size:13px}}
 
 
-/* Perm Spoofer checkout follows the product's purple palette. */
-#buyModal.spoofer-checkout .modal-box{background:radial-gradient(ellipse at 100% 0,rgba(115,73,153,.2),transparent 65%),#1b162c!important;border-color:#60487c!important;box-shadow:0 30px 90px #08041399,0 0 50px #7a48b018}
-#buyModal.spoofer-checkout .modal-box>small{color:#bc97ee}
-#buyModal.spoofer-checkout h2{color:#f4edff}
-#buyModal.spoofer-checkout #checkoutIntro{color:#ad9fbd}
-#buyModal.spoofer-checkout #funpayBtn{background:linear-gradient(135deg,#9566d4,#7344af)!important;border-color:#ae84df!important;color:white;box-shadow:0 8px 24px #7848aa25}
-#buyModal.spoofer-checkout #funpayBtn:hover{background:linear-gradient(135deg,#aa7ae8,#8956c4)!important}
-#buyModal.spoofer-checkout .modal-actions>a.secondary{background:#241c36;border-color:#534166;color:#ede1ff}
-#buyModal.spoofer-checkout .modal-actions>a.secondary:hover{background:#342746;border-color:#9672bc}
-#buyModal.spoofer-checkout .paid-btn{background:linear-gradient(135deg,#775599,#573b77)!important;border-color:#a17cc5!important;box-shadow:inset 0 1px 0 #ffffff14,0 8px 22px #07020d26!important;color:#fff!important}
-#buyModal.spoofer-checkout .modal-close{background:#251c34;border-color:#59436f;color:#e7d6fc}
-#buyModal.spoofer-checkout .paid-guide{background:#251c37!important}
-#buyModal.spoofer-checkout .paid-guide.open{border-color:#715190}
-#buyModal.spoofer-checkout .paid-guide-icon{background:#735096;color:#f0e1ff}
-#buyModal.spoofer-checkout .paid-guide-head small{color:#bd9fdd}
-#buyModal.spoofer-checkout .paid-steps b{background:#745091;color:#fff}
-#buyModal.spoofer-checkout .paid-discord{background:#8152b8;border-color:#a379ce;color:#fff}
+/* Perm Spoofer checkout follows the product's blue palette. */
+#buyModal.spoofer-checkout .modal-box{background:radial-gradient(ellipse at 100% 0,rgba(48,121,222,.23),transparent 65%),#101f37!important;border-color:#3b659e!important;box-shadow:0 30px 90px #050c1999,0 0 50px #4a91ef24}
+#buyModal.spoofer-checkout .modal-box>small{color:#86bdff}
+#buyModal.spoofer-checkout h2{color:#eff6ff}
+#buyModal.spoofer-checkout #checkoutIntro{color:#a9bdd9}
+#buyModal.spoofer-checkout #funpayBtn{background:linear-gradient(135deg,#265fbd,#184087)!important;border-color:#639efa!important;color:white;box-shadow:0 8px 24px #2868d03d}
+#buyModal.spoofer-checkout #funpayBtn:hover{background:linear-gradient(135deg,#326bcf,#2356a9)!important}
+#buyModal.spoofer-checkout .modal-actions>a.secondary{background:#14294a;border-color:#3c6298;color:#e5f1ff}
+#buyModal.spoofer-checkout .modal-actions>a.secondary:hover{background:#1c355a;border-color:#6aa3ec}
+#buyModal.spoofer-checkout .paid-btn{background:linear-gradient(135deg,#28508c,#1b3764)!important;border-color:#598be0!important;box-shadow:inset 0 1px 0 #ffffff14,0 8px 22px #060e1a26!important;color:#fff!important}
+#buyModal.spoofer-checkout .modal-close{background:#172a46;border-color:#3b649a;color:#daebff}
+#buyModal.spoofer-checkout .paid-guide{background:#14294a!important}
+#buyModal.spoofer-checkout .paid-guide.open{border-color:#456eaa}
+#buyModal.spoofer-checkout .paid-guide-icon{background:#2d5797;color:#edf5ff}
+#buyModal.spoofer-checkout .paid-guide-head small{color:#90b8eb}
+#buyModal.spoofer-checkout .paid-steps b{background:#285594;color:#fff}
+#buyModal.spoofer-checkout .paid-discord{background:#2352a7;border-color:#5c94ea;color:#fff}
 
 
 /* ULTRA PACK catalog and Discord checkout. */
