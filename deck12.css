@@ -1,0 +1,65 @@
+/* Each pass stays in its own lane. The two faces separate before changing depth. */
+#permFeature .showcase {
+  container-type: inline-size;
+  row-gap: 9px;
+}
+#permFeature .pass-stack {
+  grid-template-columns: minmax(0, 1fr);
+  height: clamp(158px, 52cqw, 278px);
+  --spread: 45%;
+  --split-size: .79;
+}
+#permFeature .pass {
+  --side: -1;
+  --front-pose: translate3d(calc(17% * var(--side)), 3%, 15px)
+    rotateZ(calc(10deg * var(--side))) rotateY(calc(-12deg * var(--side))) rotateX(7deg) scale(1);
+  --rear-pose: translate3d(calc(27% * var(--side)), -10%, -105px)
+    rotateZ(calc(13deg * var(--side))) rotateY(calc(-16deg * var(--side))) rotateX(6deg) scale(1);
+  --open-pose: translate3d(calc(var(--spread) * var(--side)), calc(7% * var(--side)), 0)
+    rotateZ(calc(3deg * var(--side))) rotateY(calc(-5deg * var(--side))) rotateX(2deg) scale(var(--split-size));
+  transition: none;
+  animation: none;
+}
+#permFeature .pass[data-index="1"] { --side: 1; }
+#permFeature .pass[data-rank="0"] { transform: var(--front-pose); }
+#permFeature .pass[data-rank="1"] { transform: var(--rear-pose); }
+
+@media (max-width: 1040px) {
+  #permFeature .pass-stack {
+    height: clamp(162px, 59cqw, 260px);
+    --spread: 40%;
+    --split-size: .70;
+  }
+}
+@media (max-width: 760px) {
+  #permFeature .pass-stack {
+    height: clamp(158px, 57cqw, 242px);
+    --spread: 41%;
+    --split-size: .72;
+  }
+}
+
+#permFeature.is-paused .pass-face,
+#permFeature.is-paused .pass-face::after,
+#permFeature.is-paused .pass-mark > img,
+#permFeature.is-paused .pass-mark path {
+  animation-play-state: paused;
+}
+
+/* Keep the infinity symbol readable even if playback is paused mid-stroke. */
+#permFeature .showcase .pass-mark svg path {
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #permFeature .showcase.art-on .pass-mark svg {
+    transform-origin: center;
+    animation: breatheSymbol 4.2s ease-in-out infinite;
+  }
+  #permFeature.is-paused .showcase .pass-mark svg { animation-play-state: paused; }
+  @keyframes breatheSymbol {
+    0%, 62%, 100% { transform: none; }
+    30% { transform: scale(1.055); }
+  }
+}

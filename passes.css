@@ -1,0 +1,69 @@
+/* Compact foil passes. Layout and action sizes stay in store.css and island.css. */
+#newStore .tile-info .pass-mini {
+  --pass-light:color-mix(in srgb,var(--ink) 57%,white);
+  perspective:900px;
+  container-type:inline-size;
+}
+.mini-plane{
+  position:relative;
+  width:min(63%,176px);
+  aspect-ratio:1.60;
+  transform:translate3d(-1%,-1%,0) rotateZ(-11deg) rotateY(12deg) rotateX(7deg);
+  transform-style:preserve-3d;
+  transition:transform .32s cubic-bezier(.15,.83,.21,1);
+}
+.mini-face {
+  position:relative;
+  width:100%;height:100%;
+  border-radius:9.5%/15%;
+  border:1px solid var(--pass-light);
+  container-type:inline-size;
+  isolation:isolate;
+  overflow:hidden;
+  color:#fff;
+  background:
+    radial-gradient(ellipse at 86% 117%,color-mix(in srgb,var(--ink) 98%,#111926),transparent 75%),
+    linear-gradient(147deg,color-mix(in srgb,var(--ink) 54%,#051326),color-mix(in srgb,var(--ink) 13%,#051127) 63%,color-mix(in srgb,var(--ink) 59%,#0a1422));
+  box-shadow:inset 0 0 0 2px #bde0ff1c,0 1px 0 var(--pass-light),0 3px 0 color-mix(in srgb,var(--ink) 55%,#111832),0 5px 0 #070f1c,0 14px 18px #01091588;
+}
+.mini-face:before,.mini-face:after {content:"";position:absolute;inset:0;pointer-events:none}
+.mini-face:before {
+  background:repeating-radial-gradient(ellipse 52% 112% at 92% 93%, transparent 0 2.45cqw,#f4fbff32 2.58cqw 2.85cqw);
+  mask-image:linear-gradient(90deg,transparent 1%,black 95%);
+}
+.mini-face:after {
+  inset:-25% 0;
+  background:linear-gradient(115deg, transparent 26%,#ecf5ff36 45%,transparent 62%);
+  transform:translateX(96%);
+}
+.mini-stamp {position:absolute;width:55%;aspect-ratio:1;right:2%;top:6%;transform:rotate(8deg)}
+#newStore .mini-stamp .pack-art {filter:drop-shadow(0 3px 4px #06112478)}
+.mini-brand {
+  position:absolute;top:15.5%;left:8.5%;
+  color:#fff;font:900 12cqw/1 Inter,sans-serif;letter-spacing:-.072em;
+  text-shadow:0 2px 6px #030b1850;
+}
+.mini-brand span, .pass-face strong span, .footer-brand b span {color:#ff4562}
+.mini-bars {
+  position:absolute;width:23%;height:9%;bottom:16%;left:9%;
+  background:repeating-linear-gradient(90deg,#eef8ffde 0 1px,transparent 1px 1.8px,#eef8ffdd 2px 3.8px,transparent 4px 5px,#deefffce 5.3px 6px,transparent 6px 7.5px);
+  opacity:.89;
+}
+@media(min-width:611px) and (max-width:680px){
+  .mini-plane{width:min(66%,144px)}
+}
+@media(max-width:610px){
+  .mini-plane{width:min(98%,126px)}
+  .mini-face{box-shadow:inset 0 0 0 1px #bde0ff1c,0 1px 0 var(--pass-light),0 2px 0 color-mix(in srgb,var(--ink) 55%,#111832),0 3px 0 #070f1c,0 9px 16px #01091588}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .tile:is(:hover,:focus-within) .mini-plane {transform:translate3d(0,-2%,14px) rotateZ(-5deg) rotateY(3deg) rotateX(2deg)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .art-on .mini-face:after{animation:rollFoil 6.7s ease-in-out infinite}
+  .art-on .mini-face{animation:driftTicket 5.1s ease-in-out infinite}
+  .tile:nth-child(3n+2) .art-on .mini-face,.tile:nth-child(3n+2) .art-on .mini-face:after {animation-delay:-.76s}
+  .tile:nth-child(3n) .art-on .mini-face,.tile:nth-child(3n) .art-on .mini-face:after {animation-delay:-1.52s}
+  @keyframes rollFoil {0%{transform:translateX(96%)}32%,100%{transform:translateX(-96%)}}
+  @keyframes driftTicket{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2%)}}
+}

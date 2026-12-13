@@ -169,7 +169,7 @@
     nav.append(prev, counter, next, pause);
     const schedule = () => {
       clearTimeout(timer);
-      if (!paused && visible && !document.hidden)
+      if (!flight.length && !paused && visible && !document.hidden)
         timer = setTimeout(() => move(1), delay);
     };
     function labels() {
@@ -188,20 +188,58 @@
           : t("Отзывы о Perm Spoofer", "Perm Spoofer reviews"),
       );
     }
-    function move(step, manual = false) {
-      active = (active + step + items.length) % items.length;
+    const area = host.querySelector(".pass-stack");
+    let requested = 0, flight = [];
+    function render() {
       items.forEach((item, i) => {
-        const rank = (i - active + items.length) % items.length;
-        item.dataset.rank = rank;
-        if (host !== art) item.setAttribute("aria-hidden", String(rank !== 0));
+        item.dataset.rank = (i - active + items.length) % items.length;
       });
       counter.textContent =
         String(active + 1).padStart(2, "0") +
         " / " +
         String(items.length).padStart(2, "0");
-      if (manual) paused = true;
       labels();
-      schedule();
+    }
+    function finishFlight() {
+      // The DOM already contains the target arrangement.
+      for (const animation of flight) animation.finish();
+    }
+    function swap() {
+      if (flight.length) return;
+      if (requested === active) return schedule();
+      active = requested;
+      render();
+      if (reduced.matches || document.hidden || !area.offsetWidth || !area.animate)
+        return schedule();
+
+      // Identical offsets keep both passes in sync even when a frame is missed.
+      // Depth changes only while the passes are side by side, with a clear gap.
+      const front = { transform: "var(--front-pose)", filter: "brightness(1)", zIndex: "2" };
+      const rear = { transform: "var(--rear-pose)", filter: "brightness(.78)", zIndex: "1" };
+      const open = { transform: "var(--open-pose)", filter: "brightness(.99)" };
+      flight = items.map((item, i) => {
+        const [from, to] = i === active ? [rear, front] : [front, rear];
+        return item.animate([
+          { ...from, offset: 0, easing: "cubic-bezier(.38,0,.24,1)" },
+          { ...open, offset: .47, zIndex: from.zIndex },
+          { ...open, offset: .53, zIndex: to.zIndex, easing: "cubic-bezier(.35,0,.18,1)" },
+          { ...to, offset: 1 },
+        ], { duration: 840 });
+      });
+      Promise.allSettled(flight.map(a => a.finished)).then(() => {
+        flight = [];
+        swap();
+      });
+    }
+    function move(step, manual = false) {
+      clearTimeout(timer);
+      if (manual) {
+        paused = true;
+        labels();
+      }
+      // Taps during the current swap change only the final requested position.
+      requested = (requested + step + items.length) % items.length;
+      swap();
     }
     prev.onclick = () => move(-1, true);
     next.onclick = () => move(1, true);
@@ -210,7 +248,6 @@
       labels();
       schedule();
     };
-    const area = host.querySelector(".quote-stack,.pass-stack");
     let start;
     area.addEventListener("pointerdown", (e) => {
       start = e.clientX;
@@ -225,17 +262,22 @@
     new IntersectionObserver(
       ([entry]) => {
         visible = entry.isIntersecting;
+        if (!visible) finishFlight();
         schedule();
       },
       { threshold: 0.2 },
     ).observe(host);
-    document.addEventListener("visibilitychange", schedule);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) finishFlight();
+      schedule();
+    });
     reduced.addEventListener("change", () => {
       paused = reduced.matches;
+      if (paused) finishFlight();
       labels();
       schedule();
     });
-    move(0);
+    render();
     decks.push(labels);
   }
   carousel(art, ".pass", 4200);
@@ -307,6 +349,313 @@
     const p = card.querySelector("p");
     if (p) p.classList.add("quote");
   }
+  // Only cards that identify real hardware are eligible. The older cards use
+  // a slash, newer ones use a middle dot. Never infer hardware from FPS.
+  function hardwareFilter() {
+    const specs = pool.flatMap((card) => {
+      const row = card.querySelector(".review-result > span:not(.steady)");
+      if (!row) return [];
+      const names = row.textContent.split(/\s*[·/]\s*/);
+      const cpu = names.find((v) => /^(?:Ryzen|i[3579]-)/i.test(v)) || "";
+      const graphics = names.find((v) => /^(?:RTX|GTX|RX)\s/i.test(v)) || "";
+      const gpu = graphics.replace(/\s+\d+\s*GB$/i, "");
+      if (!cpu && !gpu) return [];
+      const match = el("small", "hw-match");
+      match.hidden = true;
+      row.after(match);
+      return [{ card, cpu, gpu, match }];
+    });
+    const button = el("button", "hw-toggle");
+    button.type = "button";
+    button.id = "hardwareToggle";
+    button.setAttribute("aria-controls", "hardwareFilter");
+    button.innerHTML =
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2.7"/><path d="M8 21h8m-4-4v4M7.5 11h2l1.5-3 2 5 1.7-3h1.8"/></svg><span></span>';
+    layout.before(button);
+    const panel = el("div", "hw-box");
+    panel.id = "hardwareFilter";
+    panel.hidden = true;
+    const fields = el("div", "hw-fields");
+    const reset = el("button", "hw-reset");
+    reset.type = "button";
+    const status = el("div", "hw-status");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-atomic", "true");
+    panel.append(fields, status);
+    viewport.before(panel);
+    let restoreIndex = index;
+    const clean = (s) =>
+      s
+        .toLowerCase()
+        // A pasted model may include VRAM, e.g. "RTX 4060 Ti 16 ГБ".
+        // Match the GPU name only. The review keeps its reported memory.
+        .replace(/[ (,-]\s*\d{1,2}\s*(?:gb|гб)\s*\)?\s*$/i, "")
+        .replace(/[^a-z0-9]/g, "")
+        .replace(/^(?:(?:amd|intel|core|nvidia|geforce|radeon))+/, "");
+    // Tiers and brands can be omitted from a model number, but suffixes
+    // such as Ti, Super, X and F are significant for an exact match.
+    const model = (v) =>
+      clean(v).replace(/^(?:ryzen|r|i)[3579](?=\d{4,5})|^(?:gtx|rtx|rx)|^ryzen(?=\d{4})/, "");
+    function exact(value, query) {
+      if (!value || !query) return false;
+      const number = model(query);
+      if (!/^\d{4,5}[a-z0-9]*$/.test(number) || model(value) !== number) return false;
+      const normalized = clean(query).replace(/^r(?=[3579])/, "ryzen");
+      return (
+        normalized === number ||
+        clean(value) === normalized ||
+        (normalized === "ryzen" + number && clean(value).startsWith("ryzen"))
+      );
+    }
+    function family(value, query, type) {
+      const key = clean(query);
+      if (!key || !value) return "";
+      const v = clean(value);
+      if (type === "gpu") {
+        const series = key.match(/^(rtx|gtx|rx)(\d{2})(?:\d{2}[a-z]*|xx)?$/);
+        if (series && v.startsWith(series[1] + series[2]))
+          return series[1].toUpperCase() + " " + series[2] + "xx";
+      } else {
+        const n = model(query);
+        if (/^\d{4}x3d$/.test(n) && v.endsWith("x3d")) return "Ryzen X3D";
+        if (/^\d{4}[a-z0-9]*$/.test(n) && /^(?:ryzen|r[3579]|\d)/.test(key)) {
+          if (v.startsWith("ryzen") && model(value)[0] === n[0]) return "Ryzen " + n[0] + "000";
+        }
+        if (
+          /^i[3579]\d{5}[a-z]*$/.test(key) &&
+          v.startsWith("i") &&
+          n.slice(0, 2) === model(value).slice(0, 2)
+        )
+          return "Intel Core " + n.slice(0, 2) + "xxx";
+      }
+      return "";
+    }
+    function changed() {
+      index = 0;
+      render();
+    }
+
+    function field(type) {
+      const names = Array.from(new Set(specs.map((row) => row[type]).filter(Boolean))).sort((a, b) =>
+        a.localeCompare(b, "en", { numeric: true }),
+      );
+      const root = el("div", "hw-field");
+      const label = el("label", "", type.toUpperCase());
+      const input = el("input", "");
+      input.type = "text";
+      input.id = "review-" + type;
+      label.htmlFor = input.id;
+      input.autocomplete = "off";
+      input.spellcheck = false;
+      input.maxLength = 48;
+      input.setAttribute("role", "combobox");
+      input.setAttribute("aria-autocomplete", "list");
+      input.setAttribute("aria-expanded", "false");
+      const menu = el("div", "hw-options");
+      menu.id = input.id + "-options";
+      menu.setAttribute("role", "listbox");
+      menu.hidden = true;
+      input.setAttribute("aria-controls", menu.id);
+      const arrow = el("button", "hw-chevron");
+      arrow.type = "button";
+      arrow.tabIndex = -1;
+      arrow.setAttribute("aria-controls", menu.id);
+      arrow.innerHTML =
+        '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 8 5 5 5-5"/></svg>';
+      root.append(label, input, arrow, menu);
+      fields.append(root);
+      let cursor = -1;
+      function hide() {
+        menu.hidden = true;
+        cursor = -1;
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+      }
+      function choose(value) {
+        input.value = value;
+        hide();
+        changed();
+        input.blur();
+      }
+      function show(filter = false) {
+        hide();
+        const key = filter ? clean(input.value) : "";
+        const rows = names.filter(
+          (v) =>
+            !key ||
+            clean(v).includes(key) ||
+            clean(v)
+              .replace(/^ryzen/, "r")
+              .includes(key) ||
+            exact(v, key),
+        );
+        if (!rows.length) return;
+        menu.replaceChildren();
+        const any = t("Любая модель", "Any model");
+        const values = key ? rows : ["", ...rows];
+        values.forEach((value, i) => {
+          const option = el("div", "hw-option", value || any);
+          option.id = menu.id + "-" + i;
+          option.setAttribute("role", "option");
+          option.setAttribute("aria-selected", String(value === input.value));
+          option.dataset.model = value;
+          option.onmousedown = (e) => e.preventDefault();
+          option.onclick = () => choose(value);
+          menu.append(option);
+        });
+        menu.hidden = false;
+        menu.scrollTop = 0;
+        input.setAttribute("aria-expanded", "true");
+      }
+      input.oninput = () => {
+        changed();
+        show(true);
+      };
+      input.onfocus = () => {
+        if (menu.hidden) show();
+      };
+      input.onclick = () => {
+        if (menu.hidden) show();
+      };
+      input.onkeydown = (e) => {
+        if (e.key === "Escape") {
+          hide();
+          return;
+        }
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (cursor !== -1) choose(menu.children[cursor].dataset.model);
+          else {
+            hide();
+            input.blur();
+          }
+          return;
+        }
+        if (!["ArrowUp", "ArrowDown"].includes(e.key)) return;
+        e.preventDefault();
+        if (menu.hidden) show();
+        const n = menu.childElementCount;
+        const delta = e.key === "ArrowUp" ? -1 : 1;
+        if (cursor !== -1) menu.children[cursor].classList.remove("current");
+        cursor = cursor === -1 && delta === -1 ? n - 1 : (cursor + delta + n) % n;
+        const target = menu.children[cursor];
+        target.classList.add("current");
+        input.setAttribute("aria-activedescendant", target.id);
+        target.scrollIntoView({ block: "nearest" });
+      };
+      arrow.onmousedown = (e) => e.preventDefault();
+      arrow.onclick = () => {
+        if (!menu.hidden) hide();
+        else {
+          if (matchMedia("(pointer:fine)").matches) input.focus({ preventScroll: true });
+          show();
+        }
+      };
+      root.onfocusout = (e) => {
+        if (!root.contains(e.relatedTarget)) hide();
+      };
+      document.addEventListener("pointerdown", (e) => {
+        if (!menu.hidden && !root.contains(e.target)) hide();
+      });
+      return {
+        input,
+        hide,
+        translate() {
+          const name =
+            type === "cpu" ? t("Процессор", "Processor") : t("Видеокарта", "Graphics card");
+          input.placeholder = name;
+          input.setAttribute("aria-label", name);
+          menu.setAttribute("aria-label", name);
+          arrow.setAttribute("aria-label", name);
+        },
+      };
+    }
+    const cpu = field("cpu"),
+      gpu = field("gpu");
+    fields.append(reset);
+    function clear() {
+      cpu.input.value = gpu.input.value = "";
+      cpu.hide();
+      gpu.hide();
+    }
+    function close() {
+      panel.hidden = true;
+      clear();
+    }
+    button.onclick = () => {
+      if (panel.hidden) {
+        restoreIndex = index;
+        panel.hidden = false;
+        changed();
+      } else {
+        close();
+        index = restoreIndex;
+        render();
+      }
+    };
+    reset.onclick = () => {
+      clear();
+      changed();
+    };
+    function filtered() {
+      const open = !panel.hidden;
+      button.lastElementChild.textContent = t("Похожие на мой ПК", "PCs like mine");
+      button.setAttribute("aria-expanded", String(open));
+      region.classList.toggle("matching", open);
+      for (const row of specs) row.match.hidden = true;
+      if (!open) return null;
+      cpu.translate();
+      gpu.translate();
+      reset.textContent = t("Сбросить", "Reset");
+      const a = cpu.input.value.trim(),
+        b = gpu.input.value.trim();
+      reset.disabled = !a && !b;
+      if (!a && !b) {
+        status.textContent = t(
+          "Выбери модель или введи свою. Достаточно одного поля.",
+          "Select a model or type your own. One field is enough.",
+        );
+        return specs.map((r) => r.card);
+      }
+      const rows = specs.map((row) => {
+        const cpuHit = exact(row.cpu, a),
+          gpuHit = exact(row.gpu, b);
+        const series = [family(row.cpu, a, "cpu"), family(row.gpu, b, "gpu")].filter(Boolean);
+        return { ...row, cpuHit, gpuHit, series, hits: Number(cpuHit) + Number(gpuHit) };
+      });
+      const best = Math.max(0, ...rows.map((row) => row.hits));
+      const matches = best
+        ? rows.filter((row) => row.hits === best)
+        : rows.filter((row) => row.series.length).sort((a, b) => b.series.length - a.series.length);
+      for (const row of matches) {
+        const matched =
+          row.cpuHit && row.gpuHit
+            ? t("Те же CPU и GPU", "Same CPU and GPU")
+            : row.cpuHit
+              ? t("Тот же процессор", "Same processor")
+              : t("Та же видеокарта", "Same graphics card");
+        row.match.dataset.exact = String(Boolean(best));
+        row.match.textContent = best
+          ? matched
+          : t("Та же серия · ", "Same series · ") + row.series.join(" / ");
+        row.match.hidden = false;
+      }
+      const hint = !matches.length
+        ? t(
+            "Нет отзывов с таким железом. Попробуй другую модель.",
+            "No reviews for this hardware. Try another model.",
+          )
+        : !best
+          ? t("Нет точных совпадений. В той же серии", "No exact matches. Same series")
+          : a && b && best === 1
+            ? t("Совпадения по одному компоненту", "One component matches")
+            : t("Точные совпадения", "Exact matches");
+      status.textContent = matches.length ? hint + " · " + matches.length : hint;
+      return matches.map((row) => row.card);
+    }
+    return { filtered, close };
+  }
+  const matcher = hardwareFilter();
   function scheduleReviews() {
     clearTimeout(timer);
     if (
@@ -339,7 +688,7 @@
       card.dataset.slot = list ? "0" : String(Math.max(-2, Math.min(2, k)));
       card.setAttribute("aria-hidden", String(!list && k !== 0));
     });
-    count.textContent = number(index + 1) + " / " + number(n);
+    count.textContent = number(n ? index + 1 : 0) + " / " + number(n);
     Array.from(progress.children).forEach((b, i) =>
       b.setAttribute("aria-current", String(i === index)),
     );
@@ -354,16 +703,19 @@
     positions();
   }
   function render() {
-    poolView = pool.filter(
+    const matched = matcher.filtered();
+    poolView = matched || pool.filter(
       (c) => selected === "all" || c.dataset.kind === selected,
     );
     region.classList.toggle("browse", list);
+    viewport.hidden = poolView.length === 0;
+    grid.classList.toggle("single-match", !!matched && poolView.length === 1);
     grid.replaceChildren(...poolView);
     controls.replaceChildren();
     for (const [key, ru, en] of kinds) {
       const button = el("button", "", t(ru, en));
       button.dataset.review = key;
-      button.setAttribute("aria-pressed", String(key === selected));
+      button.setAttribute("aria-pressed", String(!matched && key === selected));
       button.append(
         el(
           "span",
@@ -372,6 +724,7 @@
         ),
       );
       button.onclick = () => {
+        matcher.close();
         selected = key;
         index = key === "all" ? 2 : 0;
         render();
@@ -385,7 +738,7 @@
     layout.textContent = list
       ? t("Карусель", "Carousel")
       : t("Списком", "List view");
-    layout.disabled = poolView.length === 1;
+    layout.disabled = poolView.length < 2;
     prev.setAttribute("aria-label", t("Предыдущий отзыв", "Previous review"));
     next.setAttribute("aria-label", t("Следующий отзыв", "Next review"));
     for (const item of recent) {
@@ -428,14 +781,14 @@
     if (
       list ||
       !["ArrowRight", "ArrowLeft"].includes(e.key) ||
-      e.target.closest("#reviewControls")
+      e.target.closest("#reviewControls, .hw-box")
     )
       return;
     e.preventDefault();
     shift(e.key === "ArrowRight" ? 1 : -1);
   });
   viewport.addEventListener("pointerdown", (e) => {
-    if (list || e.button !== 0) return;
+    if (list || poolView.length < 2 || e.button !== 0) return;
     ignoreClick = false;
     drag = { start: e.clientX, y: e.clientY };
     clearTimeout(timer);

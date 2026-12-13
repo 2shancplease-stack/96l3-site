@@ -218,7 +218,7 @@ p {
 .currency-menu {
   display: none;
   padding: 6px;
-  min-width: 132px;
+  min-width: 120px;
 }
 .currency-menu.open {
   display: grid;
@@ -230,8 +230,24 @@ p {
   gap: 9px;
   border-radius: 14px;
 }
-.currency-flag {
-  width: 21px;
+.currency-menu .currency-sign {
+  width: 18px;
+  color: #9dcaff;
+  font-size: 15px;
+  text-align: center;
+}
+.currency-menu button {
+  justify-content: flex-start;
+  min-height: 41px;
+}
+.currency-menu button.active::after {
+  content: "";
+  margin-left:auto;
+  width:10px;
+  height:6px;
+  border:solid #a5ceff;
+  border-width:0 0 2px 2px;
+  transform:translateY(-1px) rotate(-45deg);
 }
 .currency-menu .active,
 .currency-menu button:hover {
@@ -1182,4 +1198,12 @@ details[open] > :not(summary) {
     width: 40px;
     height: 40px;
   }
+}
+
+/* Inter's T and M have different side bearings from the slanted third line.
+   Keep the same visible edge as the copy and leave centered mobile type alone. */
+@media (min-width:761px) {
+  .hero-title > span:first-child {position:relative;left:-.011em}
+  .hero-title > span:nth-child(2) {position:relative;left:-.030em}
+  :lang(en).hero-title > span:nth-child(2) {left:-.020em}
 }

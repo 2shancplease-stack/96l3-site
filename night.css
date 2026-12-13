@@ -399,28 +399,6 @@ body {
   }
 }
 
-/* Add without leaving the current section. */
-#bagNotice[hidden] { display:none !important }
-#bagNotice {
-  position:fixed; z-index:999; left:50%; top:92px;
-  transform:translateX(-50%); display:flex; align-items:center;
-  width:max-content; max-width:calc(100vw - 24px);
-  gap:12px; padding:11px 12px 11px 17px;
-  border:1px solid #afceff42; border-radius:23px;
-  background:linear-gradient(112deg,#152235,#0c121dfc);
-  box-shadow:0 12px 40px #0007, inset 0 1px #ffffff12;
-  color:#f5f8ff; animation:arrive .22s ease-out;
-}
-#bagNotice svg { flex:none; color:#88ebc5 }
-#bagNotice div { display:grid; gap:3px; margin-right:12px; font-size:14px; line-height:1.28 }
-#bagNotice span { font-size:12px; color:#abc3df; font-weight:550 }
-#bagNotice button {
-  flex:none; padding:0 14px; height:38px; border:1px solid #99c5fd40;
-  border-radius:16px; background:#243954; color:#dfedff; font-size:12px; font-weight:720;
-}
-#bagNotice button:hover { background:#335379 }
-@keyframes arrive { from { opacity:0; transform:translate(-50%,-12px) } }
-@media(prefers-reduced-motion:reduce) { #bagNotice { animation:none } }
 #newStore .perm-spoofer-options { max-width:100% }
 .plan-row { display:grid; grid-template-columns:minmax(0,1fr) 116px; gap:8px }
 #newStore .feature .choose { padding:11px 12px; min-width:0; gap:6px }
@@ -446,8 +424,4 @@ body {
   #newStore .feature .choose { padding-inline:10px }
 }
 @media(max-width:760px) {
-  #bagNotice { top:76px; gap:9px; padding:10px 10px 10px 12px; border-radius:18px }
-  #bagNotice div { margin-right:0; font-size:13px }
-  #bagNotice span { font-size:11px }
-  #bagNotice button { padding:0 10px; height:40px }
 }

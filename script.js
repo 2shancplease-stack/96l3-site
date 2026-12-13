@@ -87,6 +87,9 @@ function renderPurchase() {
       : "Создай заказ на купленный товар";
 }
 function closeModal() {
+  document.getElementById("directDeal")?.remove();
+  document.getElementById("directPay")?.remove();
+  funpay.hidden = false;
   paidGuide?.classList.remove("open");
   paidGuide?.setAttribute("aria-hidden", "true");
   modal.classList.remove("open");
@@ -501,8 +504,8 @@ Object.assign(ruToEn, {
 Object.assign(ruToEn, {
   "БОЛЬШЕ FPS.": "MORE FPS.",
   "БОЛЬШЕ ИГРЫ.": "MORE GAME.",
-  "Настроим Windows, графику и звук под твоё железо, чтобы Rust и CS2 шли плавнее.":
-    "We tune Windows, graphics and audio for your hardware so Rust and CS2 run more smoothly.",
+  "Настроим Windows, BIOS, звук и цвета чтобы твой ПК обрел новые краски.":
+    "We’ll fine-tune Windows, BIOS, sound and colors to bring your PC to life.",
   "Выбери, что хочешь улучшить. Все детали заказа и помощь — в нашем Discord.":
     "Choose what you want to improve. Find order details and support in our Discord.",
   "Новый товар в каталоге. Подробности скоро.":
@@ -708,26 +711,10 @@ document
   .forEach((el) => el.addEventListener("click", renderShopCopy));
 renderShopCopy();
 
-// Keep the current catalog section visible in the navigation.
-const sectionLinks = [...document.querySelectorAll('.main-nav a[href^="#"]')];
-const navSections = sectionLinks
-  .map((link) => document.querySelector(link.getAttribute("href")))
-  .filter(Boolean);
+// Keep the floating help control clear of important page content.
 let framePending = false;
-function syncVisibleNav() {
+function syncFloatingHelp() {
   framePending = false;
-  const top = Math.max(124, Math.min(innerHeight * 0.3, 260));
-  const match = navSections.find((section) => {
-    const r = section.getBoundingClientRect();
-    return r.top <= top && r.bottom > top;
-  });
-  const target = match?.id || "services";
-  sectionLinks.forEach((link) => {
-    const current = link.getAttribute("href") === "#" + target;
-    link.classList.toggle("active", current);
-    if (current) link.setAttribute("aria-current", "location");
-    else link.removeAttribute("aria-current");
-  });
   const fab = document.getElementById("supportFab");
   if (fab) {
     const y = innerHeight - 42;
@@ -741,17 +728,17 @@ function syncVisibleNav() {
     fab.classList.toggle("over-card", overlap);
   }
 }
-function queueNav() {
+function queueFloatingHelp() {
   if (!framePending) {
     framePending = true;
-    requestAnimationFrame(syncVisibleNav);
+    requestAnimationFrame(syncFloatingHelp);
   }
 }
 ["resize", "scroll", "hashchange", "load"].forEach((type) =>
-  window.addEventListener(type, queueNav, { passive: true }),
+  window.addEventListener(type, queueFloatingHelp, { passive: true }),
 );
-new ResizeObserver(queueNav).observe(document.body);
-queueNav();
+new ResizeObserver(queueFloatingHelp).observe(document.body);
+queueFloatingHelp();
 // Keep language and currency controls in sync with their visible state.
 function syncHeaderControls() {
   document

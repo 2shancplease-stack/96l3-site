@@ -1,0 +1,348 @@
+/* V11 — the swatch comes from the catalogue. The header and cart keep
+   their brand colours when a product is open. */
+.catalog-tools,
+.pack-tools {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.catalog-tools {flex-wrap:wrap}
+.pack-tools {justify-content:space-between;margin-bottom:22px;min-height:40px}
+.pack-tools .back {margin:0;padding:8px 0}
+:is(#packPage,#newStore) .compare-trigger {
+  height:40px;
+  padding:0 16px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  color:#d5e8ff;
+  color:color-mix(in srgb,var(--pack-hue, #87beff) 45%,white);
+  border-radius:999px;
+  font-size:12px;
+  font-weight:710;
+  line-height:1;
+  background:linear-gradient(145deg,#17263b,#101725);
+  border:1px solid #86bcff55;
+  border-color:color-mix(in srgb,var(--pack-hue, #86bcff) 38%, transparent);
+  background:linear-gradient(140deg,color-mix(in srgb,var(--pack-hue, #86bcff) 14%,#08101b),#101725);
+  white-space:nowrap;
+  transition:filter .2s,box-shadow .2s;
+}
+.compare-trigger svg {width:17px;height:17px;flex-shrink:0;color:var(--pack-hue,#95c7ff)}
+:is(#packPage,#newStore) .compare-trigger:hover {filter:brightness(1.22);box-shadow:0 0 20px #92bcff13}
+.compare-trigger rect {transform-box:fill-box;transform-origin:center bottom}
+#newStore .store-head h2,#newStore .tile h3,.feature h3,#packPage h1 {word-spacing:.06em}
+#newStore .tile {
+  background:radial-gradient(ellipse at 68% 7%,color-mix(in srgb,var(--ink) 10%,transparent),transparent 66%),var(--surface);
+  border-color:color-mix(in srgb,var(--ink) 16%,#202739);
+}
+#newStore .tile:is(:hover,:focus-within) {
+  border-color:color-mix(in srgb,var(--ink) 64%,#202839);
+  box-shadow:inset 0 1px #fff2,0 12px 40px color-mix(in srgb,var(--ink) 10%,transparent);
+}
+#newStore .tile .artwell:before {opacity:.24}
+#newStore .tile .cap {color:color-mix(in srgb,var(--ink) 82%,white)}
+#newStore .tile .cap span {color:color-mix(in srgb,var(--ink) 72%,white)}
+#newStore .tile .detail-link:hover {border-color:var(--ink);background:color-mix(in srgb,var(--ink) 13%,#0b1321)}
+#newStore .term button[aria-pressed=true] {border-color:color-mix(in srgb,var(--ink) 54%,transparent);background:color-mix(in srgb,var(--ink) 17%,#0a1a1e)}
+#packPage .product {animation:none}
+#packPage .details {min-width:0}
+#packPage .details h1:focus {outline:0}
+body[data-pack] {
+  --accent-soft:color-mix(in srgb,var(--pack-hue) 72%,white);
+  background:
+    radial-gradient(ellipse 52vw 640px at 24% 390px,color-mix(in srgb,var(--page-light,var(--pack-hue)) 16%,transparent),transparent 83%),
+    radial-gradient(ellipse 47vw 560px at 87% 175px,color-mix(in srgb,var(--page-light,var(--pack-hue)) 10%,transparent),transparent 72%),
+    linear-gradient(#090e16,#080c13 72%,#06090f) !important;
+}
+body[data-pack] .scroll-progress {background:linear-gradient(90deg,var(--pack-hue),var(--accent-soft))}
+body[data-pack] #island {border-color:color-mix(in srgb,var(--pack-hue) 23%,#151c25) !important}
+body[data-pack] #island .nav-glider {background:linear-gradient(137deg,color-mix(in srgb,var(--pack-hue) 22%,#172131),#19212f)}
+#packPage {padding-top:38px}
+#packPage .back {color:var(--accent-soft)}
+#packPage .stage {
+  border-radius:28px;
+  background:
+    radial-gradient(ellipse 53% 55% at 50% 49%,color-mix(in srgb,var(--ink) 44%,transparent),transparent 100%),
+    linear-gradient(148deg,color-mix(in srgb,var(--ink) 15%,#0b1220),#090e19 68%,color-mix(in srgb,var(--ink) 10%,#060d18));
+  border-color:color-mix(in srgb,var(--ink) 34%,#202534);
+  box-shadow:inset 0 1px 0 #ffffff17, 0 21px 60px -34px color-mix(in srgb,var(--ink) 47%,transparent);
+}
+#packPage .stage:before {
+  inset:10% 12%;
+  border-radius:50%;
+  opacity:.75;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--ink) 58%,transparent),transparent 70%);
+}
+#packPage .stage:after {
+  opacity:.68; mask-image:radial-gradient(ellipse,transparent 11%,black 92%);
+  background-image:linear-gradient(#d5eaff0b 1px, transparent 1px),linear-gradient(90deg,#d5eaff0b 1px, transparent 1px);
+}
+#packPage .stage .artwell {width:76%;height:auto;aspect-ratio:1}
+#packPage .stage .artwell:before {display:none}
+#packPage .stage .artwell:after {height:17%;width:81%;bottom:-1%;opacity:.94}
+#packPage .orbital {
+  position:absolute;border-radius:50%;aspect-ratio:1;width:84%;
+  border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);
+  background:linear-gradient(141deg,#ffffff06,transparent);
+  box-shadow:0 0 0 15px #ffffff03,0 0 0 16px color-mix(in srgb,var(--ink) 10%,transparent);
+  pointer-events:none;z-index:-1;
+}
+#packPage .orbital::before,#packPage .orbital::after {
+  content:"";position:absolute;inset:-1px;border-radius:inherit;
+}
+#packPage .orbital::before {
+  background:conic-gradient(from 174deg,transparent 0deg,var(--ink) 41deg,transparent 42deg,transparent 164deg,var(--ink) 214deg,transparent 215deg);
+  mask-image:radial-gradient(closest-side,transparent calc(100% - 2px),black calc(100% - 1px));
+}
+#packPage .orbital::after {
+  inset:6%;border:1px dashed color-mix(in srgb,var(--ink) 19%,transparent);
+}
+#packPage .stage .cap,#packPage .stage span {color:var(--accent-soft)}
+#packPage .details h1 {
+  font-weight:880;
+  line-height:1.04;
+  letter-spacing:-.05em;
+  color:#f9fbff;
+  background:linear-gradient(123deg,#fff 12%,color-mix(in srgb,var(--ink) 50%,white) 98%);
+  background-clip:text;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  width:fit-content;
+  max-width:100%;
+  padding:0 .04em .04em 0;
+}
+#packPage .details .cap {color:var(--accent-soft);display:flex;align-items:center;gap:10px}
+#packPage .details .cap:before {
+  content:"";width:6px;aspect-ratio:1;border-radius:50%;background:var(--ink);box-shadow:0 0 11px var(--ink);
+}
+#packPage .variants a {padding:10px 16px}
+#packPage .variants [aria-current=page] {
+  background:linear-gradient(140deg,color-mix(in srgb,var(--ink) 29%,#0d1626),color-mix(in srgb,var(--ink) 15%,#0c1220));
+  border-color:color-mix(in srgb,var(--ink) 62%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff18,0 3px 25px color-mix(in srgb,var(--ink) 10%, transparent);
+}
+#packPage .variants a:hover,#packPage .outline:hover {border-color:var(--ink)}
+#packPage .product-row {border-color:color-mix(in srgb,var(--ink) 23%,transparent)}
+#packPage .details .hot:not(.in-bag),#newStore .tile .hot:not(.in-bag) {
+  background:linear-gradient(174deg,color-mix(in srgb,var(--ink) 75%,white),var(--ink) 92%);
+  border-color:color-mix(in srgb,var(--ink) 65%,white);
+  box-shadow:inset 0 1px 0 #ffffff24,0 4px 20px color-mix(in srgb,var(--ink) 11%,transparent);
+  color:#070c16;
+}
+#packPage .details .hot:not(.in-bag):hover,#newStore .tile .hot:not(.in-bag):hover {
+  filter:brightness(1.09);
+  box-shadow:0 3px 23px color-mix(in srgb,var(--ink) 21%,transparent);
+}
+#packPage .details .product-row .hot {min-width:max-content}
+#packPage .details li:before {background:color-mix(in srgb,var(--ink) 15%,transparent);color:var(--accent-soft)}
+#packPage .details .outline {background:color-mix(in srgb,var(--ink) 7%,#0f1520)}
+#packPage .details .outline:hover {background:color-mix(in srgb,var(--ink) 14%,#0f1520)}
+/* The featured offer has a native two-card deck and a separate checkout. */
+#newStore #permFeature {--ink:#bd89ff;background:radial-gradient(ellipse 61% 132% at 76% 43%,#4a2876,transparent 85%),var(--surface);border-color:#b784ff47}
+#newStore #permFeature h3 em,#newStore #permFeature .cap {color:#c6a0ff}
+#permFeature .rings {border-color:#c48bff73;box-shadow:0 0 24px #a884ff18,inset 0 0 26px #ca96ff1f}
+#permFeature .rings:before,#permFeature .rings:after {box-shadow:0 0 15px 3px #be8dff;color:#f8e6ff}
+#permFeature .pass-face {
+  border-color:#debeff;
+  background:radial-gradient(ellipse at 88% 84%,#975bee,transparent 68%),linear-gradient(144deg,#6541aa,#20103d 62%,#513087);
+  box-shadow:0 1px 0 #d9b8ff,0 4px 0 #573992,0 6px 0 #1a0e30,0 24px 35px #0f0426ad,inset 0 0 0 4px #b58aff38;
+}
+#permFeature .pass[data-index="1"] .pass-face {border-color:#b5c3ff;background:radial-gradient(ellipse at 84% 78%,#8261eb,transparent 64%),linear-gradient(145deg,#22224b,#433788 65%,#877cff)}
+#permFeature .pass-mark img {filter:hue-rotate(43deg) drop-shadow(0 0 12px #cea1ff85)}
+#permFeature .pass-mark svg {color:#f5eaff;filter:drop-shadow(0 3px 0 #885fda) drop-shadow(0 0 15px #ded2ff96)}
+#newStore #permFeature .plan-row:last-child .choose {background:linear-gradient(120deg,#453477,#5c4095);border-color:#9474df}
+#newStore #permFeature .plan-add:not(.in-bag) {color:#170d28;background:linear-gradient(#ceafff,#b78afa);border-color:#d6baff}
+#newStore #permFeature .plan-add:not(.in-bag):hover {filter:brightness(1.1)}
+#buyModal.spoofer-checkout .modal-box {border-color:#be91ff77;background:radial-gradient(ellipse at 91% -12%,#503273,transparent 72%),linear-gradient(155deg,#151d2b,#0b1019)}
+#buyModal.spoofer-checkout :is(.primary,.secondary) {border-color:#bc8ffd86}
+#buyModal.spoofer-checkout .primary {background:linear-gradient(173deg,#d5b1ff,#ae81f5);color:#110921}
+@media (max-width:760px) {
+  #packPage {padding:15px 20px 60px}
+  .pack-tools {margin-bottom:13px}
+  #packPage .stage {height:clamp(194px,29vh,253px);border-radius:22px}
+  #packPage .stage .artwell {height:84%;width:auto;max-height:215px}
+  #packPage .orbital {height:88%;width:auto}
+  #packPage .details {width:100%;margin-inline:auto}
+  #packPage .details h1 {font-size:clamp(33px,8.75vw,45px);margin-top:8px}
+  #packPage .variants {margin-top:15px}
+  #packPage .variants a {padding:9px 13px}
+  #packPage .details ul {margin:14px 0}
+  #packPage .details p {margin-top:7px}
+  #packPage .details li {padding:5px 0}
+  #packPage .product {gap:21px;grid-template-columns:minmax(0,1fr)}
+  #packPage .product-row {padding-top:14px}
+  #packPage .unit {font-size:24px}
+  #packPage .product-row .hot {padding-inline:13px}
+  #packPage .details .cap {display:none}
+  #packPage .details h1 {margin-top:0}
+  #packPage .stage span {padding:2px 6px;border-radius:6px;background:#0a101d9c}
+}
+@media (max-width:550px){
+  .catalog-tools {width:100%;justify-content:space-between;gap:10px}
+  #newStore .tabs {gap:5px}
+  #newStore .tabs button {padding:10px 12px}
+  :is(#newStore,#packPage) .compare-trigger {padding-inline:12px;gap:6px}
+}
+@media (max-width:442px){
+  .catalog-tools {display:grid;grid-template-columns:1fr}
+  #newStore .tabs {display:grid;grid-template-columns:.75fr 1.55fr .82fr}
+  #newStore .tabs button {padding-inline:6px}
+  #newStore .compare-trigger {width:100%}
+}
+@media (max-width:373px) {
+  #packPage .variants {gap:5px}
+  #packPage .variants a {padding:9px 10px;font-size:11px}
+  #packPage {padding-inline:16px}
+  #packPage .back {font-size:12px}
+  #packPage .unit del {display:none}
+  #packPage .details .product-row .hot {width:auto;flex-grow:1;max-width:58%}
+  #packPage .details .product-row {gap:6px}
+}
+@media (forced-colors:active) {
+  #packPage .details h1 {-webkit-text-fill-color:currentColor}
+}
+
+/* Only the decorative twin travels. The real button stays clickable. */
+.pack-ghost {
+  position:fixed;left:0;top:0;aspect-ratio:1;pointer-events:none;
+  transform-origin:center;z-index:85;will-change:transform,opacity;
+}
+.pack-ghost.flying {z-index:1001;filter:drop-shadow(0 3px 11px color-mix(in srgb,var(--ink) 70%,transparent))}
+.pack-ghost.pass-ghost {
+  background:linear-gradient(145deg,#462786,#201644);
+  box-shadow:inset 0 0 0 1px #dcc2ff8a;
+  border-radius:26%;display:grid;place-items:center;
+}
+.pack-ghost.pass-ghost>* {width:83%;height:83%;object-fit:contain;color:#ebdfff}
+.pack-ghost.pass-ghost img {filter:hue-rotate(43deg)}
+.pack-ghost.flying .pack-art {filter:none}
+.pack-art {overflow:visible}
+#packPage .stage .artwell .pack-art {pointer-events:none}
+#packPage .stage .pack-art,.tile-info .pack-art {transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+/* Inactive glyphs remain at rest. These timings use the same local coordinates
+   on both the compact cards and the expanded product stages. */
+@media (prefers-reduced-motion:no-preference) {
+  :is(.artwell.art-on,.pc-mark) .part,
+  :is(.artwell.art-on,.pc-mark) .foil {
+    transform-box:fill-box;
+    transform-origin:50% 50%;
+    animation:var(--action,none) var(--cycle,4.2s) ease-in-out var(--lag,0s) infinite;
+  }
+  .pc-mark .part,.pc-mark .foil {animation-iteration-count:1}
+  .pack-art .level {--action:levelUp;--cycle:3.26s;transform-origin:50% 100% !important}
+  .pack-art .l2 {--lag:.11s}
+  .pack-art .l3 {--lag:.22s}
+  .pack-art .plus-turn {--action:turnPlus;--cycle:3.95s;--lag:.13s}
+  .pack-art .boost {--action:levelBoost;--cycle:3.2s}
+  .pack-art .boost.up {--lag:.15s}
+  .pack-art .eyelid {--action:blink}
+  .pack-art .iris {--action:look}
+  .pack-art :is(.mouse-left,.mouse-right) {--action:pressButton;--cycle:3.4s;transform-origin:center top !important}
+  .pack-art .mouse-right {--lag:.58s}
+  .pack-art .earcups {--action:audioBeat;--cycle:3s}
+  .pack-art .equal {--action:audioSignal;--cycle:3s}
+  .pack-art .eq1 {--lag:.1s}
+  .pack-art .eq3 {--lag:.2s}
+  .pack-art .metro-run {--action:metroPull;--cycle:3.8s;transform-origin:center bottom !important}
+  .pack-art .foil {--action:stripe;--cycle:6.25s;--lag:.18s}
+  .tile:nth-child(2n) .foil {--lag:1s}
+  .tile:nth-child(3n) .foil {--lag:1.75s}
+  .stage:has(.art-on) .orbital:before {animation:turnOrbit 24s linear infinite}
+  .stage:has(.art-on) .artwell {animation:liftGlyph 6s ease-in-out infinite}
+  #permFeature .art-on .pass-mark img {transform-origin:center bottom;animation:dancePass 3s ease-in-out infinite}
+  #permFeature .art-on .pass-mark svg path {stroke-linecap:round;stroke-dasharray:330;animation:drawPass 5.2s ease-in-out infinite}
+  #permFeature .showcase:not(.art-on) .pass-face,#permFeature .showcase:not(.art-on) .pass-face:after {animation-play-state:paused}
+  .compare-trigger:is(:hover,:focus-visible) rect:first-child {animation:ruler .45s ease both}
+  .compare-trigger:is(:hover,:focus-visible) rect:last-child {animation:ruler .45s .09s ease both}
+  #island .header-tree:is(:focus-visible,:hover) svg {animation:shopTada .65s ease}
+  #island .bag:is(:focus-visible,:hover) svg,
+  .plan-add:is(:hover,:focus-visible) svg {animation:shopTada .56s ease}
+  #supportFab:is(:hover,:focus-visible) img {animation:shopTada .59s ease}
+  .creator-card a:is(:hover,:focus-visible) img,.support-join:is(:hover,:focus-visible) img {animation:shopTada .55s}
+  #buyModal.spoofer-checkout.open .modal-box {animation:passOpen .3s cubic-bezier(.22,.75,.19,1) both}
+  @keyframes turnOrbit {to{transform:rotate(360deg)}}
+  @keyframes liftGlyph {50%{transform:translateY(-2%) rotate(1.7deg)}}
+  @keyframes turnPlus {0%{transform:rotate(0)} 7%{transform:rotate(-9deg) scale(.93)} 21%{transform:rotate(95deg) scale(1.04)} 29%,100%{transform:rotate(90deg)}}
+  @keyframes levelBoost {0%,38%,100%{transform:none} 12%{transform:translateY(-7px)} 24%{transform:translateY(1px)}}
+  @keyframes levelUp {0%,38%,100%{transform:none} 10%{transform:scaleY(.5)} 24%{transform:scaleY(1.08)}}
+  @keyframes blink {0%,24%,32%,100%{transform:none} 28%{transform:scaleY(.12)}}
+  @keyframes look {0%,43%,100%{transform:none} 9%,16%{transform:translateX(7px)} 24%{transform:translateX(-4px)} 28%{transform:scaleY(.08)} 32%{transform:scaleY(1)}}
+  @keyframes pressButton {0%,19%,100%{transform:none;opacity:1} 6%{transform:translateY(4px) scaleY(.86);opacity:.69} 12%{transform:translateY(-1px)}}
+  @keyframes audioBeat {0%,28%,100%{transform:none} 6%,19%{transform:scale(1.04)} 12%{transform:scale(.99)}}
+  @keyframes audioSignal {0%,100%{transform:scaleY(.77)} 6%,37%,58%{transform:scaleY(1.34)} 13%,31%,45%{transform:scaleY(.4)} 20%,52%,80%{transform:scaleY(1.07)}}
+  @keyframes metroPull {0%,46%,100%{transform:none} 10%{transform:translateY(-4px) scale(.92)} 22%{transform:translateY(1px) scale(1.033)} 29%{transform:translateY(-2px)} 34%{transform:translateY(1px)}}
+  @keyframes stripe {0%{transform:none} 22%,100%{transform:translateX(190px)}}
+  @keyframes dancePass {0%,45%,100%{transform:none} 12%{transform:scale(.96,1.08) rotate(-5deg)} 25%{transform:scale(1.05,.96) rotate(4deg)}}
+  @keyframes drawPass {0%{stroke-dashoffset:312} 28%,100%{stroke-dashoffset:0}}
+  @keyframes ruler {40%{transform:scaleY(.6)}}
+  @keyframes shopTada {0%,100%{transform:none} 29%{transform:translateY(-2px) rotate(10deg)} 61%{transform:rotate(-8deg)}}
+  @keyframes passOpen {from{opacity:0;transform:translateY(15px) scale(.94)}to{opacity:1;transform:none}}
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto }
+  .pack-art,.tile,.compare-trigger {transition:none!important}
+  :is(.tile,.stage):hover .pack-art {transform:none}
+  .pass-face,.pass-face:after {animation:none!important}
+}
+/* The selected tile expands beneath the live navigation and mobile dock. */
+#top[hidden].pack-behind {
+  display:block!important;
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+  z-index:69;
+  background:#080d15;
+  scroll-behavior:auto;
+  contain:strict;
+  overflow-anchor:none;
+}
+#packPage.pack-enter {z-index:71}
+#packPage.pack-enter .details h1 {position:relative;z-index:2;will-change:transform}
+#packPage.pack-enter .artwell {animation:none!important}
+#top:is(.pack-behind,.pack-return) .tile,
+#top:is(.pack-behind,.pack-return) .reveal {animation-delay:-.5s!important}
+#packPage.pack-enter .pack-art {transform:none!important}
+.pack-sheet {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:70;
+  will-change:transform,opacity;
+  box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--sheet-ink) 27%,transparent),0 0 60px #01081770;
+  transform-origin:0 0;
+  background:
+    radial-gradient(ellipse 52vw 640px at 24% 390px,color-mix(in srgb,var(--sheet-ink) 16%,transparent),transparent 83%),
+    radial-gradient(ellipse 47vw 560px at 87% 175px,color-mix(in srgb,var(--sheet-ink) 10%,transparent),transparent 72%),
+    linear-gradient(#090e16,#080c13 72%,#06090f);
+}
+.pack-heading {
+  position:fixed;
+  top:0;left:0;z-index:86;
+  pointer-events:none;
+  font-family:Inter,Arial,sans-serif;
+  font-weight:890;
+  line-height:1.04;
+  letter-spacing:-.05em;
+  word-spacing:.06em;
+  white-space:nowrap;
+  transform-origin:0 0;
+  will-change:transform;
+  color:#f6f9ff;
+}
+:is(.pack-source .mini-stamp, #packPage.pack-carry .stage .pack-art, .pack-label-source h3) {opacity:0!important}
+#packPage .stage {--page-light:var(--pack-hue);--ink:var(--page-light)}
+@property --page-light {
+  syntax:"<color>";
+  inherits:false;
+  initial-value:#15253a;
+}
+body[data-pack] {--page-light:var(--pack-hue)}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-pack] {
+    transition:--page-light .38s cubic-bezier(.23,.72,.16,1);
+  }
+}

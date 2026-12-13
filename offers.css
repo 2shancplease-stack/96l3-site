@@ -1,0 +1,502 @@
+/* One offer, from the storefront to checkout. */
+.offer-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font:
+    760 10px/1.2 Inter,
+    Arial,
+    sans-serif;
+  white-space: nowrap;
+  letter-spacing: 0.018em;
+  color: #90f3c9;
+  border: 1px solid #60e7b13b;
+  border-radius: 8px;
+  padding: 4px 7px;
+  background: linear-gradient(120deg, #1d5147a1, #17382f91);
+}
+.unit.is-sale {
+  align-items: center;
+  gap: 4px 10px;
+  letter-spacing: -0.043em;
+  font-variant-numeric: tabular-nums;
+}
+.sale-pair {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.sale-pair b {
+  color: #f6fbff;
+  font-weight: 840;
+}
+#newStore .unit.is-sale del,
+#packPage .unit.is-sale del,
+.cart-price del,
+#directDeal del,
+#packCompare [data-compare-price] del,
+.choice-price del {
+  display: inline-block;
+  color: #a6b6ce;
+  letter-spacing: -0.028em;
+  white-space: nowrap;
+  font-weight: 550;
+  font-size: 12px;
+  text-decoration-thickness: 1px;
+}
+#newStore [data-pack="graphics"] .unit.is-sale {
+  flex-direction: column;
+  align-items: flex-start;
+}
+#newStore [data-pack="graphics"] .offer-tag,
+#packPage .offer-tag {
+  padding: 2px 6px;
+  font-size: 9.5px;
+}
+#newStore .term {
+  flex: none;
+}
+#packPage .unit.is-sale {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: start;
+  gap: 5px;
+}
+#packPage .unit.is-sale del {
+  font-size: 14px;
+}
+#packPage .product-row:has(.is-sale) .hot {
+  min-width: 0;
+  width: min(54%, 255px);
+  flex-shrink: 1;
+}
+#newStore #permFeature .feature-copy .cap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#newStore .feature .choice-price {
+  display: grid;
+  text-align: right;
+  gap: 1px;
+  flex-shrink: 0;
+}
+#newStore .feature .choice-price b {
+  font-weight: 820;
+}
+#newStore .feature .choice-price del {
+  font-size: 11px;
+  color: #d4cbeb;
+}
+#island #giftToggle.has-offer {
+  border-color: #6bfabe6b;
+  background: #154137aa;
+  color: #a6f9da;
+}
+#island #giftToggle.has-offer::after {
+  background: #65e8ad;
+  box-shadow: 0 0 7px #65e8ad8c;
+}
+#cartPanel .cart-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+#cartPanel .cart-price b {
+  font-weight: 720;
+}
+#cartPanel .cart-price:has(del) b {
+  color: #9df4cd;
+}
+#packCompare [data-compare-price] {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 7px;
+}
+#packCompare .compare-coupon {
+  display: flex;
+  max-width: max-content;
+  margin-top: 8px;
+  letter-spacing: 0;
+}
+#directDeal {
+  margin-top: 12px;
+}
+#directDeal > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+}
+#directDeal b {
+  font-size: 19px;
+}
+#directDeal p {
+  margin: 6px 0 10px;
+  font-size: 12px;
+}
+#directPay button {
+  width: 100%;
+}
+@media (max-width: 680px) {
+  #packCompare [data-compare-price] {
+    flex-direction: column;
+    align-items: center;
+  }
+  #packCompare [data-compare-price] del {
+    font-size: 10px;
+  }
+  #packCompare .compare-coupon {
+    border: 0;
+    background: none;
+    font-size: clamp(8px, 2.4vw, 10px);
+    padding: 0;
+    margin-top: 6px;
+  }
+}
+@media (max-width: 385px),
+  (min-width: 611px) and (max-width: 693px),
+  (min-width: 1001px) and (max-width: 1070px) {
+  .unit.is-sale .sale-pair {
+    gap: 5px;
+  }
+  #newStore .unit.is-sale {
+    font-size: 18px;
+    gap: 4px 7px;
+  }
+  #newStore .term button {
+    padding-inline: 6px;
+  }
+  #newStore .unit.is-sale del {
+    font-size: 11px;
+  }
+  #packPage .unit.is-sale del {
+    font-size: 12px;
+  }
+  #newStore .feature .choose:has(del) {
+    padding: 9px;
+    gap: 5px;
+  }
+  #newStore .feature .choose:has(del) .pass-note {
+    font-size: 10px;
+  }
+}
+@media (max-width: 350px) {
+  #newStore [data-pack="graphics"] .unit.is-sale {
+    font-size: 16px;
+  }
+  #newStore .term button {
+    font-size: 10.5px;
+  }
+  #packPage .product-row:has(.is-sale) .hot {
+    padding-inline: 7px;
+  }
+}
+
+/* The cart confirmation uses the island's own navigation slot. Increasing
+   height is balanced by the margin, so the grid stays exactly where it is. */
+#island.bag-motion {
+  transition-property:
+    width, height, margin-bottom, gap, padding-inline, top, border-radius, box-shadow, border-color;
+  transition-duration: 0.33s;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#island.bag-live {
+  --open-height: 86px;
+  width: min(1256px, 100% - 36px);
+  height: var(--open-height);
+  margin-bottom: calc(var(--expanded-h) - var(--open-height));
+  background:
+    radial-gradient(
+      ellipse 75% 180% at 24% -95%,
+      color-mix(in srgb, var(--item-color) 35%, transparent),
+      transparent
+    ),
+    var(--nav-surface);
+  border-color: color-mix(in srgb, var(--item-color) 50%, #26364b);
+  box-shadow:
+    inset 0 1px #fff1,
+    0 16px 42px #0007;
+}
+#island.compact.bag-live {
+  --open-height: 76px;
+  width: min(1110px, 100% - 36px);
+  border-radius: 26px;
+}
+#island.bag-live .main-nav > :not(#bagNotice) {
+  visibility: hidden;
+  pointer-events: none;
+}
+#bagNotice {
+  position: absolute;
+  display: flex;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  gap: 14px;
+  align-items: center;
+  isolation: isolate;
+  color: #f5f8ff;
+  text-align: left;
+  --ink: var(--item-color, #94c4ff);
+}
+.added-icon {
+  flex: none;
+  position: relative;
+  width: 49px;
+  aspect-ratio: 1;
+}
+.added-icon img,
+.added-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.added-icon img {
+  filter: hue-rotate(43deg);
+}
+.added-icon::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  right: -1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #0f1827;
+  background: #91f5c5
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8l2.5 2.5L12 5' stroke='%230b3027' stroke-width='2' fill='none' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E")
+    center/contain;
+}
+.added-copy,
+.added-sum {
+  display: grid;
+  gap: 3px;
+  line-height: 1.2;
+}
+.added-copy {
+  flex: 1;
+  min-width: 0;
+}
+.added-copy strong {
+  font-weight: 620;
+  font-size: 12px;
+  color: #a9bdd7;
+  letter-spacing: 0;
+}
+.added-copy span {
+  font-weight: 810;
+  font-size: 16px;
+  letter-spacing: -0.035em;
+  text-wrap: pretty;
+}
+.added-sum {
+  flex: none;
+  text-align: right;
+}
+.added-sum b {
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--ink) 67%, white);
+}
+.added-sum small {
+  font-size: 10px;
+  line-height: 1.25;
+  color: #93f4c9;
+  font-weight: 740;
+  white-space: nowrap;
+}
+#bagNotice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  touch-action: manipulation;
+  flex: none;
+  border-radius: 13px;
+  font-size: 13px;
+  font-weight: 760;
+}
+#bagNotice .added-open {
+  color: #08121f;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--ink) 60%, white), var(--ink));
+  box-shadow: inset 0 1px 0 #fff5;
+}
+#bagNotice .added-close {
+  color: #bdd0e8;
+  background: #b8d5ed0d;
+  border-color: #accfff24;
+  width: 36px;
+  padding: 0;
+}
+#bagNotice button:hover {
+  filter: brightness(1.15);
+}
+#bagNotice .added-close:hover {
+  background: #b8d5ed20;
+}
+@media (min-width: 980px) {
+  #bagNotice {
+    padding-right: 18px;
+    border-right: 1px solid #c9dfff20;
+  }
+}
+@media (max-width: 1180px) {
+  #bagNotice {
+    gap: 9px;
+    padding-right: 10px;
+  }
+  .added-icon {
+    width: 42px;
+  }
+  .added-copy span {
+    font-size: 14px;
+  }
+  .added-copy strong {
+    font-size: 11px;
+  }
+  .added-sum b {
+    font-size: 17px;
+  }
+}
+@media (max-width: 979px) {
+  #island.bag-live,
+  #island.bag-live.compact {
+    --open-height: 76px;
+    width: min(730px, 100% - 20px);
+    border-radius: 24px;
+  }
+  #island.bag-live > :not(#islandLinks) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #island.bag-live .main-nav {
+    display: block;
+    position: absolute;
+    inset: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    border: 0;
+    animation: none;
+  }
+  #island.bag-live .main-nav > :not(#bagNotice) {
+    display: none;
+  }
+  #bagNotice {
+    padding: 0 13px;
+  }
+}
+@media (max-width: 760px) {
+  #island.bag-live,
+  #island.bag-live.compact {
+    width: min(510px, 100% - 16px);
+    --open-height: 71px;
+  }
+}
+@media (max-width: 520px) {
+  #bagNotice {
+    gap: 8px;
+    padding: 0 9px;
+  }
+  #bagNotice button {
+    width: 35px;
+    height: 38px;
+    border-radius: 12px;
+    padding: 0;
+  }
+  #bagNotice .added-open span {
+    display: none;
+  }
+  #bagNotice .added-close {
+    width: 27px;
+    background: none;
+    border: none;
+  }
+  .added-copy strong {
+    font-size: 10.5px;
+  }
+  .added-copy span {
+    font-size: 13px;
+  }
+  .added-sum small {
+    font-size: 9px;
+  }
+  .added-sum b {
+    font-size: 16px;
+  }
+  .added-icon {
+    width: 36px;
+  }
+  .added-icon::after {
+    width: 13px;
+    height: 13px;
+  }
+  #island.bag-live:has(.added-copy.wide) {
+    --open-height: 80px;
+  }
+}
+@media (max-width: 365px) {
+  #bagNotice {
+    gap: 5px;
+    padding: 0 6px;
+  }
+  .added-copy span {
+    font-size: 12px;
+  }
+  .added-copy strong {
+    font-size: 10px;
+  }
+  .added-sum b {
+    font-size: 15px;
+  }
+  .added-sum small {
+    font-size: 8px;
+  }
+  .added-icon {
+    width: 31px;
+  }
+  #bagNotice .added-close {
+    width: 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #island.bag-motion:not(.bag-live) .main-nav a,
+  #island.bag-motion:not(.bag-live) .header-actions {
+    animation: returnNav 0.21s ease both;
+  }
+  @keyframes returnNav {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (pointer: coarse) {
+  #newStore :is(button, .detail-link),
+  #packPage :is(button, a),
+  #bagNotice button,
+  #hardwareFilter button,
+  #hardwareToggle,
+  #directPay button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  #bagNotice button:active {
+    scale: 0.96;
+  }
+}
