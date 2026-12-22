@@ -575,12 +575,124 @@ header .bag {
 #cartPanel .empty .artwell {
   height: 125px;
 }
-#cartPanel .note,
-.details .note {
+#cartPanel .note {
   font-size: 12px;
   color: #9db6d2;
   line-height: 1.65;
   margin: 14px 0;
+}
+/* Related products use the same emblems and per-product colors as the catalog. */
+#packPage .related-packs {
+  margin: clamp(44px, 5vw, 78px) 0 0;
+  padding: 0;
+  width: 100%;
+}
+.related-packs h2 {
+  font-size: clamp(25px, 2.45vw, 36px);
+  letter-spacing: -.05em;
+  line-height: 1.14;
+}
+.related-packs em {
+  color: var(--accent-soft);
+}
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 20px);
+  margin-top: 22px;
+}
+.related-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 1.7vw, 25px);
+  border: 1px solid color-mix(in srgb, var(--ink) 19%, #202936);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 93% 5%, color-mix(in srgb, var(--ink) 15%, transparent), transparent 67%),
+    linear-gradient(140deg, #121c29, #0b111c);
+  box-shadow: inset 0 1px #ffffff08;
+}
+.related-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(#ffffff0e 1px, transparent 1px), linear-gradient(90deg, #ffffff0e 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse 75% 90% at 92% 10%, #000, transparent);
+}
+.related-card .artwell {
+  position: absolute;
+  width: clamp(78px, 8.6vw, 112px);
+  height: auto;
+  aspect-ratio: 1;
+  top: 8px;
+  right: 7px;
+}
+.related-card h3 {
+  font-size: clamp(18px, 1.6vw, 23px);
+  letter-spacing: -.045em;
+  line-height: 1.1;
+}
+.related-card h3, .related-card p {
+  max-width: 77%;
+}
+.related-card p {
+  font-size: 13px;
+  color: #b6c3d5;
+  margin: 10px 0 20px;
+  line-height: 1.45;
+}
+.related-cost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: auto;
+  gap: 5px 9px;
+  color: color-mix(in srgb, var(--ink) 82%, white);
+}
+.related-cost b {
+  font-size: 22px;
+  font-weight: 850;
+  letter-spacing: -.045em;
+}
+.related-cost del, .related-cost span {
+  font-size: 12px;
+  color: var(--dim);
+}
+.related-cost svg {
+  margin-left: auto;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.related-card:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--ink) 65%, #202936);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .related-card { transition: transform .22s ease, border-color .22s ease; }
+  .related-card:is(:hover, :focus-visible) { transform: translateY(-3px); }
+  .related-card:is(:hover, :focus-visible) .pack-art { transform: rotate(7deg) scale(1.05); }
+}
+@media (max-width: 1000px) and (min-width: 801px) {
+  .related-card h3, .related-card p { max-width: 74%; }
+  .related-card .artwell { right: 2px; }
+  .related-cost { gap: 5px; }
+  .related-cost b { font-size: 19px; }
+}
+@media (max-width: 800px) {
+  .related-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
+  .related-card { padding: 17px 18px; border-radius: 18px; }
+  .related-card h3, .related-card p { max-width: calc(100% - 70px); }
+  .related-card .artwell { width: 80px; right: 6px; top: 5px; }
+  .related-card p { margin: 6px 0 10px; }
+  .related-cost b { font-size: 20px; }
+  .related-cost svg { height: 28px; width: 28px; padding: 6px; }
 }
 .info-box,
 .userline {

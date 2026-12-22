@@ -146,6 +146,43 @@
     return Object.hasOwn(products, id) && !products[id].featured ? products[id] : null;
   };
   const saturation = window.saturationPanel(art, t);
+  // Keep the two licenses in one slot. The price and link use the selected period.
+  const relatedPacks = {
+    standard: ["plus", "graphics", "bass"],
+    plus: ["ultra", "sens", "graphics"],
+    ultra: ["graphics", "bass", "sens"],
+    graphics: ["sens", "bass", "metro"],
+    sens: ["graphics", "bass", "plus"],
+    bass: ["sens", "graphics", "standard"],
+    metro: ["graphics", "sens", "bass"],
+  };
+  function relatedCard(id) {
+    const isPanel = id === "graphics";
+    const item = products[isPanel ? access : id];
+    const cost = offer(item.id);
+    const previous = cost.code ? cost.regular : item.old ? money(item.old) : "";
+    const term = isPanel
+      ? (item.id === "lifetime" ? t("Навсегда", "Lifetime") : t("3 дня", "3 days"))
+      : "";
+    return `<a class="related-card" href="#/pack/${item.id}" style="--ink:${item.color}">
+      ${art(item)}
+      <h3>${item.name}</h3>
+      <p>${t(item.ru, item.en)}</p>
+      <div class="related-cost">
+        <b>${cost.current}</b>${previous ? `<del>${previous}</del>` : ""}${term ? `<span>${term}</span>` : ""}
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg>
+      </div>
+    </a>`;
+  }
+  function recommendations(item) {
+    const key = item.id === "lifetime" ? "graphics" : item.id;
+    const picks = (relatedPacks[key] || []).filter((id) => id !== key && products[id]);
+    if (!picks.length) return "";
+    return `<section class="related-packs" aria-labelledby="relatedHeading">
+      <h2 id="relatedHeading">${t("Тебе может <em>понравиться</em>", "You might <em>also like</em>")}</h2>
+      <div class="related-grid">${picks.map(relatedCard).join("")}</div>
+    </section>`;
+  }
   function renderPage(g) {
     document.title = title(g.id, en()) + " • 96L3";
     const alt = ["graphics", "lifetime"].includes(g.id);
@@ -168,8 +205,8 @@
  ${g.id === "bass" ? '<a class="back" target="_blank" rel="noopener" href="https://www.tiktok.com/@bas1a1337/video/7654155367630310664">' + t("Послушать пример ↗︎", "Audio demo ↗︎") + "</a>" : ""}
  <div class="product-row">${amount(g)}${cta(g)}</div>
  <button class="outline" data-buy="${g.id}">${t("Купить сейчас", "Buy now")} →</button>
- <p class="note">${g.tag.startsWith("PC") ? t("После оплаты согласуем время в Discord. Настройка проходит через AnyDesk.", "After payment, arrange a time in Discord. Setup is done via AnyDesk.") : t("После оплаты отправь номер заказа в Discord 96L3.", "After payment, share your order number in the 96L3 Discord.")}</p>
- </div></section>`;
+ </div></section>
+ ${recommendations(g)}`;
     if (alt) saturation.bind(page.querySelector(".sat-panel"));
     syncButtons();
     packMotion.watch();
