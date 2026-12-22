@@ -296,7 +296,15 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) dismiss();
   });
+  const heroLinks = document.querySelectorAll("[data-hero-pack]");
   function syncButtons() {
+    // Share the selected plan, currency and promotion with the catalogue.
+    for (const link of heroLinks) {
+      const pack = link.dataset.heroPack;
+      const id = pack === "graphics" ? access : pack;
+      link.href = "#/pack/" + id;
+      link.setAttribute("aria-label", title(id, en()) + " · " + offer(id).current);
+    }
     $("#bagCount").textContent = ids.length;
     $("#bag").classList.toggle("filled", ids.length > 0);
     for (const button of document.querySelectorAll("button[data-add]")) {
@@ -332,11 +340,12 @@
       if (!link || link.target === "_blank") return;
       const tile = link.closest(".tile");
       if (tile) origin = { box: packMotion.capture(tile), hash: link.hash };
-      if (home.hidden || (!tile && !link.closest("#packCompare"))) return;
+      const fromHero = link.hasAttribute("data-hero-pack");
+      if (home.hidden || (!tile && !fromHero && !link.closest("#packCompare"))) return;
       returnTo = {
         scroll: scrollY,
         hash: location.hash,
-        element: tile ? link : store.querySelector("[data-compare]"),
+        element: tile || fromHero ? link : store.querySelector("[data-compare]"),
         pack: tile?.dataset.pack,
         fromDetail: link.classList.contains("detail-link"),
       };
