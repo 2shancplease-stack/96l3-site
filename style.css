@@ -355,16 +355,23 @@ p {
 }
 .actions {
   display: flex;
-  gap: 12px;
-  align-items: center;
   margin-top: 30px;
 }
-.actions .pill {
-  min-height: 51px;
+.actions .catalog-link {
+  width: min(100%, 390px);
+  min-height: 58px;
+  padding: 14px 22px;
+  gap: 13px;
+  font-size: 14px;
+  font-weight: 780;
+  text-transform: uppercase;
 }
-.actions .primary span {
-  font-size: 19px;
-  line-height: 1;
+.catalog-link svg {
+  flex: none;
+  transition: transform 0.2s ease;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .catalog-link:hover svg { transform: translateY(3px) }
 }
 .stats {
   display: flex;
@@ -939,10 +946,6 @@ details[open] > :not(summary) {
   .whygrid {
     gap: 12px;
   }
-  .actions .pill {
-    padding: 10px 15px;
-    font-size: 11px;
-  }
   .stats > div > span {
     font-size: 11px;
   }
@@ -1032,13 +1035,12 @@ details[open] > :not(summary) {
   .actions {
     justify-content: center;
     margin-top: 22px;
-    gap: 8px;
   }
-  .actions .pill {
-    padding: 10px 14px;
-    min-height: 44px;
-    font-size: 10px;
-    gap: 7px;
+  .actions .catalog-link {
+    min-height: 50px;
+    padding: 11px 16px;
+    font-size: 13px;
+    gap: 10px;
   }
   .stats {
     justify-content: space-between;
@@ -1149,10 +1151,6 @@ details[open] > :not(summary) {
   }
 }
 @media (max-width: 375px) {
-  .actions .pill {
-    font-size: 9px;
-    padding-inline: 11px;
-  }
   .social-links a {
     font-size: 9px;
   }
