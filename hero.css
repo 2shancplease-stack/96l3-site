@@ -57,31 +57,31 @@
 .hero-packs [data-hero-pack="graphics"] {
   --x:19%; --y:21%; --size:29%;
   --neon:#00efba; --deep:#00524a; --ice:#acffef;
-  --pose:rotateZ(-12deg) rotateY(-27deg) rotateX(19deg);
+  --pose:rotate(-13deg) skewX(-6deg) scale(.955,.96);
   --lag:-1.6s;
 }
 .hero-packs [data-hero-pack="sens"] {
   --x:72%; --y:14%; --size:20%;
   --neon:#ff960e; --deep:#7f3503; --ice:#ffdfa1;
-  --pose:rotateZ(17deg) rotateY(17deg) rotateX(21deg);
+  --pose:rotate(16deg) skewX(4deg) scale(.97,.965);
   --lag:-3.7s;
 }
 .hero-packs [data-hero-pack="plus"] {
   --x:51%; --y:48%; --size:34%;
   --neon:#b953ff; --deep:#4e1086; --ice:#edd9ff;
-  --pose:rotateZ(-11deg) rotateY(-16deg) rotateX(19deg);
+  --pose:rotate(-11deg) skewX(-5deg) scale(.985,.965);
   --lag:-.2s;
 }
 .hero-packs [data-hero-pack="bass"] {
   --x:21%; --y:77%; --size:27%;
   --neon:#0a91ff; --deep:#033e8f; --ice:#b3edff;
-  --pose:rotateZ(12deg) rotateY(22deg) rotateX(14deg);
+  --pose:rotate(12deg) skewX(4deg) scale(.965,.985);
   --lag:-4.8s;
 }
 .hero-packs [data-hero-pack="ultra"] {
   --x:81%; --y:73%; --size:24%;
   --neon:#ff254f; --deep:#890526; --ice:#ffc4ce;
-  --pose:rotateZ(10deg) rotateY(24deg) rotateX(18deg);
+  --pose:rotate(10deg) skewX(6deg) scale(.96,.955);
   --lag:-2.7s;
 }
 .key-float, .key-face, .key-face svg {
@@ -91,25 +91,36 @@
   height:100%;
   pointer-events:none;
 }
-.key-float {perspective:520px}
+.key-face svg {
+  overflow:visible;
+  shape-rendering:geometricPrecision;
+}
 .key-float::before {
   content:"";
   position:absolute;
   inset:-42%;
   background:radial-gradient(closest-side,var(--neon), transparent);
-  opacity:.34;
+  opacity:.25;
 }
-.key-face {
+/* Paint the angled contours directly in SVG. Keep the glow off the artwork. */
+.key-metal, .key-face::before, .key-face::after {
+  transform-origin:center;
   transform:var(--pose);
-  filter:drop-shadow(0 13px 10px #0204159e)
-         drop-shadow(0 0 11px color-mix(in srgb,var(--neon) 36%,transparent));
+}
+.key-face::before {
+  content:"";
+  position:absolute;
+  inset:6% 9%;
+  border-radius:22%;
+  box-shadow:0 12px 20px #020415a8,
+             0 0 22px color-mix(in srgb,var(--neon) 30%,transparent);
 }
 .key-face::after {
   content:"";
   position:absolute;
-  inset:7.6% 8.3% 15%;
+  inset:7% 9.5% 15%;
   border-radius:21%;
-  background:linear-gradient(116deg, transparent 33%,#fff5 46%,#fff1 48%,transparent 56%) 100% 0 / 350% 100% no-repeat;
+  background:linear-gradient(116deg, transparent 33%,#fff3 46%,#fff1 48%,transparent 56%) 100% 0 / 350% 100% no-repeat;
 }
 .hero-packs > a::after {
   content:attr(aria-label);
@@ -138,18 +149,24 @@
   .hero-packs > a:hover::after {opacity:1}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .hero-packs.in-view .key-float {animation:keyDrift 6.4s var(--lag) ease-in-out infinite}
-  .hero-packs.in-view .key-face::after {animation:keyGlint 8s var(--lag) ease-in-out infinite}
-  .key-face {transition:transform .4s cubic-bezier(.17,.8,.25,1)}
+  .hero-packs.in-view .key-metal, .hero-packs.in-view .key-face::before {
+    animation:keyDrift 6.4s var(--lag) ease-in-out infinite;
+  }
+  .hero-packs.in-view .key-face::after {
+    animation:keyDrift 6.4s var(--lag) ease-in-out infinite, keyGlint 8s var(--lag) ease-in-out infinite;
+  }
+  .key-metal, .key-face::before, .key-face::after {
+    transition:transform .35s cubic-bezier(.17,.8,.25,1);
+  }
   .hero-packs > a::after {transition:opacity .15s}
-  .hero-packs > a:focus-visible .key-face {transform:scale(1.09)}
+  .hero-packs > a:focus-visible {--pose:scale(1.09)}
   @media(hover:hover){
-    .hero-packs > a:hover .key-face {transform:scale(1.12) rotate(-4deg)}
+    .hero-packs > a:hover {--pose:scale(1.12) rotate(-4deg)}
   }
 }
 @keyframes keyDrift {
-  0%,100% {transform:translateY(-3%)}
-  50% {transform:translateY(3%)}
+  0%,100% {translate:0 -3%}
+  50% {translate:0 3%}
 }
 @keyframes keyGlint {
   0% {background-position:100% 0}

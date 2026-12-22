@@ -33,16 +33,19 @@
         </radialGradient>
         <path id="${prefix}shape" fill-rule="evenodd" d="${shapes[pack]}"/>
       </defs>
-      <rect x="1" y="9" width="98" height="100" rx="23" fill="${paint('side')}" stroke="${paint('rim')}" stroke-width=".55"/>
-      <rect x="1" y="3" width="98" height="100" rx="23" fill="#060815" stroke="${paint('rim')}" stroke-width="1"/>
-      <rect x="1" y="1" width="98" height="98" rx="22" fill="${paint('face')}" stroke="${paint('rim')}" stroke-width="2"/>
-      <rect x="4" y="4" width="92" height="92" rx="19" fill="${paint('glass')}" stroke="${paint('rim')}" stroke-width=".75"/>
-      <path d="M5 61V23Q5 5 23 5H77Q88 5 92 14Q41 16 5 61" fill="white" opacity=".055"/>
-      <path d="M6 22Q8 5 23 5H53M49 95H76Q92 95 95 80" fill="none" stroke="#fff" opacity=".65" stroke-width=".85"/>
-      <g stroke-linejoin="round">
-        <use href="#${prefix}shape" y="5" fill="#030411" stroke="#050819" stroke-width="2"/>
-        <use href="#${prefix}shape" y="3" fill="${paint('side')}" stroke="${paint('rim')}" stroke-width=".88"/>
-        <use href="#${prefix}shape" fill="${paint('silver')}" stroke="#fff" stroke-width=".7"/>
+      <g class="key-metal">
+        <rect x="1" y="9" width="98" height="100" rx="23" fill="${paint('side')}" stroke="${paint('rim')}" stroke-width="1"/>
+        <rect x="1" y="3" width="98" height="100" rx="23" fill="#060815" stroke="${paint('rim')}" stroke-width="1"/>
+        <rect x="1" y="1" width="98" height="98" rx="22" fill="${paint('face')}" stroke="${paint('rim')}" stroke-width="2"/>
+        <rect x="4" y="4" width="92" height="92" rx="19" fill="${paint('glass')}" stroke="${paint('rim')}" stroke-width="1.04"/>
+        <path d="M5 61V23Q5 5 23 5H77Q88 5 92 14Q41 16 5 61" fill="white" opacity=".055"/>
+        <path d="M6 22Q8 5 23 5H53M49 95H76Q92 95 95 80" fill="none" stroke="#fff" opacity=".65" stroke-width=".92"/>
+        <g stroke-linejoin="round">
+          <use href="#${prefix}shape" y="4.3" fill="#02030c" stroke="#030518" stroke-width="2.35"/>
+          <use href="#${prefix}shape" y="2.65" fill="${paint('rim')}" stroke="${dark}" stroke-width="1"/>
+          <use href="#${prefix}shape" fill="none" stroke="#05081d" stroke-width="1.9" opacity=".67"/>
+          <use href="#${prefix}shape" fill="${paint('silver')}" stroke="#fff" stroke-width="1"/>
+        </g>
       </g>
     </svg>`;
   }
