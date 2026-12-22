@@ -145,6 +145,7 @@
     const id = location.hash.match(/^#\/pack\/([a-z]+)$/)?.[1];
     return Object.hasOwn(products, id) && !products[id].featured ? products[id] : null;
   };
+  const saturation = window.saturationPanel(art, t);
   function renderPage(g) {
     document.title = title(g.id, en()) + " • 96L3";
     const alt = ["graphics", "lifetime"].includes(g.id);
@@ -157,7 +158,7 @@
     document.body.dataset.pack = g.id;
     page.innerHTML = `<div class="pack-tools"><a class="back" data-up href="#services">← &nbsp;${t("Все услуги", "All services")}</a>${g.tag.startsWith("PC") ? compareControl() : ""}</div>
  <section class="product" style="--ink:${g.color}">
- <div class="stage"><div class="cap">96L3 &nbsp; / &nbsp; WINTER</div><div class="orbital" aria-hidden="true"></div>${art(g)}<span>${g.tag}</span></div>
+ ${alt ? saturation.markup(g) : `<div class="stage"><div class="cap">96L3 &nbsp; / &nbsp; WINTER</div><div class="orbital" aria-hidden="true"></div>${art(g)}<span>${g.tag}</span></div>`}
  <div class="details"><div class="cap">${g.tag}</div><h1 tabindex="-1">${g.name}</h1><p>${t(g.ru, g.en)}</p>
  ${options.length ? '<div class="variants">' + options.map((id) => '<a href="#/pack/' + id + '" aria-current="' + (g.id === id ? "page" : "false") + '">' + (alt ? (id === "graphics" ? t("3 дня", "3 days") : t("Навсегда", "Lifetime")) : id.toUpperCase()) + "</a>").join("") + "</div>" : ""}
  <ul>${t(g.details, g.info)
@@ -169,6 +170,7 @@
  <button class="outline" data-buy="${g.id}">${t("Купить сейчас", "Buy now")} →</button>
  <p class="note">${g.tag.startsWith("PC") ? t("После оплаты согласуем время в Discord. Настройка проходит через AnyDesk.", "After payment, arrange a time in Discord. Setup is done via AnyDesk.") : t("После оплаты отправь номер заказа в Discord 96L3.", "After payment, share your order number in the 96L3 Discord.")}</p>
  </div></section>`;
+    if (alt) saturation.bind(page.querySelector(".sat-panel"));
     syncButtons();
     packMotion.watch();
   }

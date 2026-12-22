@@ -1,0 +1,195 @@
+/* Product preview. Keep the existing .stage and .artwell animation targets. */
+#packPage .stage.sat-panel {
+  display:block;
+  min-height:0;
+  height:auto;
+  min-width:0;
+  aspect-ratio:auto;
+  align-self:center;
+  isolation:isolate;
+  background:linear-gradient(130deg,#102729,#0b1720 55%,#0b1c21);
+  border:1px solid #2c5653;
+  box-shadow:0 24px 60px -34px #000b;
+}
+#packPage .sat-panel::before,#packPage .sat-panel::after {display:none}
+#packPage .sat-panel .artwell {
+  width:44px;
+  height:44px;
+  aspect-ratio:1;
+  margin:0;
+  flex:none;
+}
+#packPage .sat-panel .artwell::after {display:none}
+#packPage .sat-panel .artwell .pack-art {width:100%;height:100%}
+.sat-heading {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:13px 18px;
+  font-size:clamp(15px,1.45vw,21px);
+  letter-spacing:-.03em;
+  color:#ecfff9;
+}
+#packPage .sat-panel button {
+  display:grid;
+  place-items:center;
+  height:40px;
+  width:40px;
+  padding:0;
+  color:#dcfff8;
+  border:1px solid #b1ffe72b;
+  background:#cefff608;
+  border-radius:12px;
+  margin-left:auto;
+  flex:none;
+}
+#packPage .sat-panel button:hover {background:#48edbd26;color:white}
+.sat-slot,.sat-demo {width:100%;min-width:0}
+.sat-frame {
+  position:relative;
+  aspect-ratio:2048/1121;
+  isolation:isolate;
+  user-select:none;
+  -webkit-user-select:none;
+  overflow:hidden;
+}
+.sat-frame img {
+  display:block;
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.sat-treated {
+  filter:saturate(var(--amount));
+  clip-path:inset(0 0 0 var(--split));
+}
+.sat-label {
+  position:absolute;
+  top:14px;
+  padding:6px 11px;
+  border-radius:9px;
+  font-weight:750;
+  font-size:12px;
+  background:#081424d9;
+  color:#fff;
+  pointer-events:none;
+}
+.sat-label[hidden] {display:none}
+.sat-left {left:14px}
+.sat-right {right:14px;color:#84ffdc}
+.sat-divider {
+  position:absolute;
+  inset:0 auto 0 var(--split);
+  width:2px;
+  transform:translateX(-50%);
+  background:#fff;
+  box-shadow:0 0 6px #0005;
+  pointer-events:none;
+}
+.sat-divider svg {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  border:2px solid #fff;
+  border-radius:50%;
+  color:#fff;
+  background:#09232beb;
+  box-shadow:0 2px 12px #04182760;
+}
+.sat-split {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  margin:0;
+  padding:0;
+  cursor:ew-resize;
+  touch-action:pan-y;
+}
+.sat-frame:focus-within {outline:3px solid #3ff1c5;outline-offset:-3px}
+.sat-options {
+  display:grid;
+  grid-template-columns:1fr auto auto;
+  align-items:center;
+  gap:0 10px;
+  padding:14px 22px 19px;
+  color:#e7f2fe;
+}
+.sat-options label {font-size:15px;font-weight:650}
+.sat-options output {font-size:17px;font-weight:750;font-variant-numeric:tabular-nums;color:#67f8ce}
+#packPage .sat-options .sat-reset {background:transparent;border:none;width:36px;color:#afc3cf}
+.sat-options small {grid-column:1/-1;color:#a6bbc9;font-size:12px;line-height:1.4;margin-top:3px}
+#sat-power {
+  grid-column:1/-1;
+  appearance:none;
+  width:100%;
+  height:36px;
+  border:none;
+  margin:0;
+  padding:0;
+  background:linear-gradient(90deg,#34e5b7 var(--fill),#39505a var(--fill)) center/100% 5px no-repeat;
+  cursor:pointer;
+  touch-action:pan-y;
+  accent-color:#38e1b3;
+}
+#sat-power::-webkit-slider-thumb {
+  appearance:none;
+  width:18px;
+  height:18px;
+  background:#fff;
+  border:3px solid #38e1b3;
+  box-shadow:0 0 0 5px #38e1b31f;
+  border-radius:50%;
+}
+#sat-power::-moz-range-thumb {background:white;width:13px;height:13px;border:3px solid #38e1b3;border-radius:50%}
+html:has(.sat-dialog[open]) {overflow:hidden}
+#packPage .sat-dialog {
+  position:fixed;
+  inset:0;
+  padding:0;
+  margin:auto;
+  background:#0a1921;
+  color:white;
+  border:1px solid #345b5f;
+  border-radius:20px;
+  width:min(96vw,1600px, max(620px, calc((100dvh - 190px) * 1.827)));
+  max-width:96vw;
+  max-height:96dvh;
+  overscroll-behavior:contain;
+}
+.sat-dialog::backdrop {background:#010810e6;backdrop-filter:blur(8px)}
+#packPage .sat-panel .sat-dismiss {
+  position:absolute;
+  z-index:2;
+  right:12px;
+  top:12px;
+  background:#081424e6;
+  color:white;
+}
+.sat-dialog .sat-right {right:66px}
+.sat-dialog .sat-options {max-width:760px;margin:auto}
+#packPage .sat-panel + .details h1 {font-size:clamp(32px,4vw,60px);text-wrap:balance}
+@media (max-width:760px) {
+  #packPage .sat-panel + .details h1 {font-size:clamp(26px,8.5vw,46px)}
+  .sat-heading {padding:8px 12px;gap:6px;font-size:15px}
+  #packPage .sat-panel .artwell {width:35px;height:35px}
+  .sat-options {padding:6px 16px 13px}
+  .sat-options label {font-size:14px}
+  .sat-label {top:9px;font-size:10px;padding:5px 8px}
+  .sat-left {left:9px}
+  .sat-right {right:9px}
+  .sat-dialog .sat-right {right:54px}
+  #packPage .sat-panel .sat-dismiss {top:5px;right:5px}
+  .sat-options small {font-size:11px}
+}
+@media (orientation:landscape) and (max-height:550px) {
+  #packPage .sat-dialog {width:min(96vw, calc((96dvh - 45px) * 1.827))}
+  .sat-dialog .sat-options {padding:2px 18px;display:grid;grid-template-columns:auto minmax(100px,1fr) auto auto}
+  .sat-dialog #sat-power {grid-column:2;grid-row:1}
+  .sat-dialog .sat-options small {display:none}
+}
