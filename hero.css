@@ -1,0 +1,192 @@
+/* Align the ink, including the overhang from the slanted final line. */
+.hero .hero-title {
+  text-align:left;
+  font-size:clamp(54px,7.36vw,102px);
+  letter-spacing:-.052em;
+  line-height:.97;
+}
+.hero .hero-title > span { position:relative }
+.hero .hero-title > span:first-child { left:-.028em }
+.hero .hero-title > span:nth-child(2) { left:-.047em }
+.hero .hero-title:lang(en) > span:first-child { left:-.0225em }
+.hero .hero-title:lang(en) > span:nth-child(2) { left:-.034em }
+.hero .hero-title i {
+  display:block;
+  margin:0;
+  padding-left:.017em;
+  background-image:linear-gradient(170deg,#e1f3ff 4%,#83ceff 54%,#37adf8 95%);
+}
+.hero .copy p {
+  margin-top:clamp(15px,1.3vw,23px);
+  font-size:clamp(15px,1.47vw,20px);
+  color:#b8c5d7;
+  max-width:22em;
+  line-height:1.39;
+  text-wrap:pretty;
+}
+.hero .actions .pill {
+  font-size:clamp(13px,1.15vw,16px);
+  letter-spacing:-.023em;
+  border-radius:14px;
+  padding-inline:clamp(16px,1.8vw,26px);
+}
+.hero .actions .primary {background:linear-gradient(118deg,#ff464f,#ff2c49)}
+.hero .actions .primary span:first-child {font-size:inherit}
+.hero .actions .secondary {background:#0b111c77;border-color:#94afcd82;font-weight:600}
+@media(min-width:761px){
+  #top>.hero {padding-block:clamp(38px,5.9vh,86px) clamp(56px,8vh,100px)}
+}
+.hero-packs {
+  position:relative;
+  width:111%;
+  aspect-ratio:1.11;
+  justify-self:center;
+  isolation:isolate;
+}
+.hero-packs > a {
+  position:absolute;
+  left:var(--x);
+  top:var(--y);
+  translate:-50% -50%;
+  width:var(--size);
+  aspect-ratio:1;
+  border-radius:26%;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
+}
+.hero-packs [data-hero-pack="graphics"] {
+  --x:19%; --y:21%; --size:29%;
+  --neon:#00efba; --deep:#00524a; --ice:#acffef;
+  --pose:rotateZ(-12deg) rotateY(-27deg) rotateX(19deg);
+  --lag:-1.6s;
+}
+.hero-packs [data-hero-pack="sens"] {
+  --x:72%; --y:14%; --size:20%;
+  --neon:#ff960e; --deep:#7f3503; --ice:#ffdfa1;
+  --pose:rotateZ(17deg) rotateY(17deg) rotateX(21deg);
+  --lag:-3.7s;
+}
+.hero-packs [data-hero-pack="plus"] {
+  --x:51%; --y:48%; --size:34%;
+  --neon:#b953ff; --deep:#4e1086; --ice:#edd9ff;
+  --pose:rotateZ(-11deg) rotateY(-16deg) rotateX(19deg);
+  --lag:-.2s;
+}
+.hero-packs [data-hero-pack="bass"] {
+  --x:21%; --y:77%; --size:27%;
+  --neon:#0a91ff; --deep:#033e8f; --ice:#b3edff;
+  --pose:rotateZ(12deg) rotateY(22deg) rotateX(14deg);
+  --lag:-4.8s;
+}
+.hero-packs [data-hero-pack="ultra"] {
+  --x:81%; --y:73%; --size:24%;
+  --neon:#ff254f; --deep:#890526; --ice:#ffc4ce;
+  --pose:rotateZ(10deg) rotateY(24deg) rotateX(18deg);
+  --lag:-2.7s;
+}
+.key-float, .key-face, .key-face svg {
+  display:block;
+  position:relative;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.key-float {perspective:520px}
+.key-float::before {
+  content:"";
+  position:absolute;
+  inset:-42%;
+  background:radial-gradient(closest-side,var(--neon), transparent);
+  opacity:.34;
+}
+.key-face {
+  transform:var(--pose);
+  filter:drop-shadow(0 13px 10px #0204159e)
+         drop-shadow(0 0 11px color-mix(in srgb,var(--neon) 36%,transparent));
+}
+.key-face::after {
+  content:"";
+  position:absolute;
+  inset:7.6% 8.3% 15%;
+  border-radius:21%;
+  background:linear-gradient(116deg, transparent 33%,#fff5 46%,#fff1 48%,transparent 56%) 100% 0 / 350% 100% no-repeat;
+}
+.hero-packs > a::after {
+  content:attr(aria-label);
+  position:absolute;
+  top:104%;
+  left:50%;
+  translate:-50% 0;
+  width:max-content;
+  max-width:min(246px,65vw);
+  text-align:center;
+  font-size:clamp(12px,1vw,14px);
+  font-weight:710;
+  line-height:1.35;
+  padding:10px 15px;
+  color:#fff;
+  background:#080d19f7;
+  border-radius:16px;
+  border:1px solid color-mix(in srgb,var(--neon) 64%,#182333);
+  box-shadow:0 6px 21px #0304118c;
+  opacity:0;
+  pointer-events:none;
+}
+.hero-packs > a:is(:hover,:focus-visible) { z-index:2;outline-color:var(--ice) }
+.hero-packs > a:focus-visible::after { opacity:1 }
+@media(hover:hover) {
+  .hero-packs > a:hover::after {opacity:1}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .hero-packs.in-view .key-float {animation:keyDrift 6.4s var(--lag) ease-in-out infinite}
+  .hero-packs.in-view .key-face::after {animation:keyGlint 8s var(--lag) ease-in-out infinite}
+  .key-face {transition:transform .4s cubic-bezier(.17,.8,.25,1)}
+  .hero-packs > a::after {transition:opacity .15s}
+  .hero-packs > a:focus-visible .key-face {transform:scale(1.09)}
+  @media(hover:hover){
+    .hero-packs > a:hover .key-face {transform:scale(1.12) rotate(-4deg)}
+  }
+}
+@keyframes keyDrift {
+  0%,100% {transform:translateY(-3%)}
+  50% {transform:translateY(3%)}
+}
+@keyframes keyGlint {
+  0% {background-position:100% 0}
+  24%,100% {background-position:0 0}
+}
+@media(max-width:980px) {
+  .hero .actions .pill {padding-inline:13px;font-size:12px}
+  .hero .actions {gap:8px}
+  .hero-packs > a[data-hero-pack="ultra"]::after {left:90%; translate:-100% 0}
+}
+@media(max-width:760px) {
+  .hero-packs {
+    grid-row:1;
+    width:min(94%,408px,45svh);
+    aspect-ratio:1.32;
+    margin:3px 0 12px;
+  }
+  .hero-packs [data-hero-pack="sens"] {--y:17%}
+  .hero-packs [data-hero-pack="plus"] {--y:49%;--size:31%}
+  .hero-packs [data-hero-pack="graphics"] {--y:22%;--size:27%}
+  .hero-packs [data-hero-pack="bass"] {--y:79%;--size:25%}
+  .hero-packs > a:is([data-hero-pack="bass"],[data-hero-pack="graphics"])::after {left:0;translate:0}
+  .hero-packs > a[data-hero-pack="sens"]::after {left:100%;translate:-100% 0}
+  .hero .copy {width:min(100%,430px);text-align:left}
+  #top>.hero .hero-title {font-size:clamp(42px,min(15.6vw,7.2svh),72px)}
+  .hero .copy p {margin:12px 0 0;font-size:clamp(14px,3.8vw,17px)}
+  .hero .actions {justify-content:flex-start;margin-top:18px}
+  .hero .actions .pill {padding-inline:6px;flex:1;font-size:clamp(11px,3.26vw,14px);gap:5px;border-radius:12px}
+  .hero .stats {margin-top:20px;padding-top:16px}
+}
+@media(max-width:760px) and (max-height:796px) {
+  .hero-packs {width:min(86%,38svh);margin-bottom:6px}
+}
+@media(max-width:760px) and (max-height:850px) {
+  .hero-packs {max-width:38svh}
+}
+@media(max-width:760px) and (max-height:630px) {
+  .hero-packs {max-width:max(205px,34svh)}
+  #top>.hero .hero-title {font-size:clamp(36px,6.6svh,42px)}
+}
