@@ -1,7 +1,8 @@
-/* The tower is decoration. Leave scrolling and focus to the page. */
+/* Only the labels outside the tower are interactive. */
 .hero .rig {
   position: relative;
   isolation: isolate;
+  z-index: 3;
   width: 106%;
   aspect-ratio: 1;
   justify-self: center;
@@ -41,4 +42,152 @@
     grid-row: 1;
     width: min(78vw, 350px, 38svh);
   }
+}
+
+/* Leader lines are projected once from the fixed camera in rig.js. */
+.rig-map, .rig-chip, .rig-chip svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.rig-map {
+  container-type: inline-size;
+  --key-width: clamp(56px, 13cqw, 74px);
+}
+.rig-chip[data-chip="CPU"] { --pin: #88ccff; --y: 24.9% }
+.rig-chip[data-chip="RAM"] { --pin: #b7adff; --y: 36.4% }
+.rig-chip[data-chip="GPU"] { --pin: #60e7e1; --y: 61.9% }
+.rig-chip svg {
+  color: var(--pin);
+  overflow: visible;
+}
+.rig-chip path, .rig-chip circle {
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+.rig-chip path {
+  stroke: currentColor;
+  stroke-opacity: .83;
+  fill: none;
+}
+.rig-chip circle {
+  stroke: #08172e;
+  stroke-width: 1.4;
+  fill: currentColor;
+}
+.rig-chip.is-open path {
+  stroke-width: 1.7;
+  stroke-opacity: 1;
+}
+.rig-chip.is-open circle {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.rig-key {
+  position: absolute;
+  top: var(--y);
+  left: min(89%, calc(105% - var(--key-width)));
+  transform: translateY(-50%);
+  width: var(--key-width);
+  min-height: 44px;
+  padding: 0;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  border-radius: 22px;
+  border: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rig-chip[data-chip="CPU"] .rig-key {
+  left: auto;
+  right: 91%;
+}
+.rig-key span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.2cqw, 7px);
+  padding: 8px 0;
+  background: linear-gradient(140deg, #1d3452, #0d182d 86%);
+  box-shadow: inset 0 1px #ffffff17, 0 4px 14px #0005;
+  border: 1px solid var(--pin);
+  border-color: color-mix(in srgb, var(--pin) 54%, #20324e);
+  border-radius: 22px;
+  color: #eef6ff;
+  font: 760 clamp(10px, 2.2cqw, 12px)/1 Inter, Arial, sans-serif;
+  letter-spacing: .045em;
+}
+.rig-key i {
+  display: grid;
+  place-items: center;
+  width: clamp(12px, 2.6cqw, 15px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #0a162b;
+  background: var(--pin);
+}
+.rig-key i::before, .rig-key i::after {
+  content: "";
+  grid-area: 1/1;
+  width: 59%;
+  height: 1.5px;
+  background: currentColor;
+  border-radius: 2px;
+}
+.rig-key i::after { transform: rotate(90deg) }
+.rig-key[aria-expanded="true"] span, .rig-key:focus-visible span {
+  border-color: var(--pin);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--pin) 32%, transparent);
+}
+.rig-map.is-pinned .rig-key[aria-expanded="true"] i { transform: rotate(45deg) }
+.rig-info {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 74%;
+  transform: translateX(-50%);
+  width: min(360px, 92%);
+  padding: 13px 17px;
+  border: 1px solid var(--pin);
+  border-color: color-mix(in srgb, var(--pin) 47%, #152841);
+  border-radius: 18px;
+  box-shadow: 0 14px 38px #0007, inset 0 1px #ffffff14;
+  background: linear-gradient(125deg,#142740fc,#0a1424fc 90%);
+  text-align: left;
+  text-wrap: pretty;
+  font-size: 13px;
+  line-height: 1.42;
+  color: #e2edff;
+}
+.rig-info strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--pin);
+  font-size: 1.08em;
+  font-weight: 780;
+}
+@container (width < 420px) {
+  .rig-chip circle { r: 10px }
+  .rig-info { font-size: 12px; padding: 10px 13px; border-radius: 15px }
+}
+@media (max-width: 760px) {
+  .rig-key { left: min(89%, calc(50% + 50vw - var(--key-width) - 16px)) }
+  .rig-chip[data-chip="CPU"] .rig-key {
+    right: min(91%, calc(50% + 50vw - var(--key-width) - 16px));
+  }
+  .rig-info {
+    width: min(336px, 100vw - 46px);
+    top: auto;
+    bottom: 0;
+  }
+}
+.rig-chip .compact-line { display: none }
+@container (width < 265px) {
+  .rig-info { width: min(336px, 100vw - 36px); padding: 8px 11px; line-height: 1.3 }
+  .rig-chip[data-chip="RAM"] { --y: 24% }
+  .rig-chip[data-chip="GPU"] { --y: 49.5% }
+  .rig-chip .wide-line { display: none }
+  .rig-chip .compact-line { display: inline }
 }

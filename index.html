@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080c13"><title>96L3 — Gaming Services • Winter</title><meta name="description" content="Оптимизация ПК, графика и игровые услуги 96L3. Выбери свой пак и оформи заказ в Discord."><link rel="stylesheet" href="style.css?v=17">
 <link rel="stylesheet" href="store.css?v=188e551684"><link rel="icon" href="assets/n96_blue_flame.png"><link rel="stylesheet" href="edition.css?v=17"><link rel="stylesheet" href="island.css?v=17"><link rel="stylesheet" href="night.css?v=3d18">
-<link rel="stylesheet" href="rig11.css?v=3d18">
+<link rel="stylesheet" href="rig11.css?v=3d19">
 <link rel="stylesheet" href="compare.css?v=17">
 <link rel="stylesheet" href="motion.css?v=17">
 <link rel="stylesheet" href="deck12.css?v=17">
@@ -22,9 +22,41 @@
  <button type="button" class="added-open" data-view-cart aria-haspopup="dialog" aria-controls="cartPanel"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14l1.5 13h-17L5 7ZM9 10V6a3 3 0 116 0v4"/></svg><span></span></button>
  <button type="button" class="added-close" data-close-notice><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
 </div></nav><div class="header-actions"><button type="button" class="bag" id="bag" aria-label="Корзина / Cart" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14l1.5 13H3.5z"/><path d="M9 10V6a3 3 0 116 0v4"/></svg><span id="bagCount">0</span></button><div class="holiday-gift"><button title="WINTER −20%" class="header-tree" id="giftToggle" type="button" aria-label="Открыть купон / Open coupon" aria-expanded="false" aria-controls="giftCoupon"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="M3 8h18v4H3z M5 12v8q0 1 1 1h12q1 0 1-1v-8M12 8v13M12 8C10-1 1 3.5 6.5 7.5L12 8C14-1 23 3.5 17.5 7.5Z"/></svg></button><div class="gift-coupon" id="giftCoupon" role="dialog" aria-labelledby="giftTitle" hidden><button class="gift-close" id="giftClose" type="button" aria-label="Закрыть / Close">×</button><small data-gift-ru="ПОДАРОК ОТ 96L3" data-gift-en="A GIFT FROM 96L3">ПОДАРОК ОТ 96L3</small><h3 id="giftTitle" data-gift-ru="Твой купон" data-gift-en="Your coupon">Твой купон</h3><div class="gift-discount"><strong>−20<span>%</span></strong><span data-gift-ru="скидка на заказ" data-gift-en="off your order">скидка на заказ</span></div><div class="gift-code"><span data-gift-ru="ПРОМОКОД" data-gift-en="PROMO CODE">ПРОМОКОД</span><code id="giftCode">WINTER</code></div><button id="giftCopy" class="gift-copy" type="button" data-gift-ru="СКОПИРОВАТЬ ПРОМОКОД" data-gift-en="COPY PROMO CODE">СКОПИРОВАТЬ ПРОМОКОД</button><button type="button" id="takeDeal" data-gift-ru="Применить к корзине →" data-gift-en="Apply to cart →">Применить к корзине →</button><p id="giftStatus" role="status" aria-live="polite"></p></div></div><div class="site-controls"><div class="lang-switch" role="group" aria-label="Language"><button class="control-btn active" data-lang="ru"><img class="flag-icon" src="assets/flag-ru.png" alt=""> <span>RU</span></button><button class="control-btn" data-lang="en"><img class="flag-icon" src="assets/flag-us.png" alt=""> <span>EN</span></button></div><div class="currency-wrap"><button class="currency-toggle" id="currencyToggle" type="button" aria-label="Валюта / Currency" aria-expanded="false" aria-controls="currencyMenu"><span id="currencySymbol">$</span><span id="currencyCode">USD</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="currency-menu" id="currencyMenu"><button data-currency="USD"><span class="currency-sign">$</span><span>USD</span></button><button data-currency="UAH"><span class="currency-sign">₴</span><span>UAH</span></button><button data-currency="RUB"><span class="currency-sign">₽</span><span>RUB</span></button></div></div></div></div><button type="button" class="island-menu" aria-label="Меню / Menu" aria-controls="islandLinks" aria-expanded="false"><i></i><i></i></button></header>
-<div id="packPage" hidden></div><main id="top"><section class="hero reveal"><div class="copy"><h1 class="hero-title"><span data-shop-ru="ТВОЙ ПК" data-shop-en="YOUR PC">ТВОЙ ПК</span> <span data-shop-ru="МОЖЕТ" data-shop-en="CAN DO">МОЖЕТ</span> <i data-shop-ru="БОЛЬШЕ." data-shop-en="MORE.">БОЛЬШЕ.</i></h1><p>Настроим Windows, BIOS, звук и цвета чтобы твой ПК обрел новые краски.</p><div class="actions"><a class="primary pill magnetic" href="#services">ВЫБРАТЬ УСЛУГУ <span>→</span></a><a class="secondary pill" href="#why">КАК ЭТО РАБОТАЕТ</a></div><div class="stats" id="heroStats"><div><div class="stat-number"><b data-count="400">400</b><sup>+</sup></div><span>довольных клиентов</span></div><div><div class="stat-number"><b data-count="20">20</b><sup>K+</sup></div><span>часов опыта</span></div><div><div class="stat-number"><b>24/7</b></div><span>поддержка в Discord</span></div></div></div><div class="rig" id="heroRig" aria-hidden="true" inert>
-  <div class="rig-shadow"></div>
-  <canvas id="rigView" width="1" height="1" draggable="false"></canvas>
+<div id="packPage" hidden></div><main id="top"><section class="hero reveal"><div class="copy"><h1 class="hero-title"><span data-shop-ru="ТВОЙ ПК" data-shop-en="YOUR PC">ТВОЙ ПК</span> <span data-shop-ru="МОЖЕТ" data-shop-en="CAN DO">МОЖЕТ</span> <i data-shop-ru="БОЛЬШЕ." data-shop-en="MORE.">БОЛЬШЕ.</i></h1><p>Настроим Windows, BIOS, звук и цвета чтобы твой ПК обрел новые краски.</p><div class="actions"><a class="primary pill magnetic" href="#services">ВЫБРАТЬ УСЛУГУ <span>→</span></a><a class="secondary pill" href="#why">КАК ЭТО РАБОТАЕТ</a></div><div class="stats" id="heroStats"><div><div class="stat-number"><b data-count="400">400</b><sup>+</sup></div><span>довольных клиентов</span></div><div><div class="stat-number"><b data-count="20">20</b><sup>K+</sup></div><span>часов опыта</span></div><div><div class="stat-number"><b>24/7</b></div><span>поддержка в Discord</span></div></div></div><div class="rig" id="heroRig">
+  <div class="rig-shadow" aria-hidden="true"></div>
+  <canvas id="rigView" width="1" height="1" draggable="false" aria-hidden="true" inert></canvas>
+  <div class="rig-map">
+    <div class="rig-chip" data-chip="CPU">
+      <svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+        <path d="M388 315L304 249H70"/><circle cx="388" cy="315" r="6.8"/>
+      </svg>
+      <button class="rig-key" type="button" aria-expanded="false" aria-controls="hintCPU" aria-describedby="hintCPU"><span><i aria-hidden="true"></i>CPU</span></button>
+      <div class="rig-info" id="hintCPU" role="tooltip" hidden>
+        <strong data-shop-ru="Процессор" data-shop-en="Processor">Процессор</strong>
+        <span data-shop-ru="Распределяем нагрузку по ядрам и проверяем температуру в игре." data-shop-en="We balance the workload across CPU cores and check temperatures in game.">Распределяем нагрузку по ядрам и проверяем температуру в игре.</span>
+      </div>
+    </div>
+    <div class="rig-chip" data-chip="RAM">
+      <svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+        <path class="wide-line" d="M594 324L680 364H930"/><path class="compact-line" d="M594 324L684 240H930"/><circle cx="594" cy="324" r="6.8"/>
+      </svg>
+      <button class="rig-key" type="button" aria-expanded="false" aria-controls="hintRAM" aria-describedby="hintRAM"><span><i aria-hidden="true"></i>RAM</span></button>
+      <div class="rig-info" id="hintRAM" role="tooltip" hidden>
+        <strong data-shop-ru="Оперативная память" data-shop-en="Memory">Оперативная память</strong>
+        <span data-shop-ru="Проверяем частоту памяти и подбираем тайминги." data-shop-en="We check memory speed and tune the timings.">Проверяем частоту памяти и подбираем тайминги.</span>
+      </div>
+    </div>
+    <div class="rig-chip" data-chip="GPU">
+      <svg viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+        <path class="wide-line" d="M586 601L685 619H930"/><path class="compact-line" d="M586 601L685 495H930"/><circle cx="586" cy="601" r="6.8"/>
+      </svg>
+      <button class="rig-key" type="button" aria-expanded="false" aria-controls="hintGPU" aria-describedby="hintGPU"><span><i aria-hidden="true"></i>GPU</span></button>
+      <div class="rig-info" id="hintGPU" role="tooltip" hidden>
+        <strong data-shop-ru="Видеокарта" data-shop-en="Graphics card">Видеокарта</strong>
+        <span data-shop-ru="Настраиваем графику и проверяем стабильность под нагрузкой." data-shop-en="We tune graphics settings for your game and check stability under load.">Настраиваем графику и проверяем стабильность под нагрузкой.</span>
+      </div>
+    </div>
+  </div>
 </div></section>
 
 <section id="services" class="services"><div id="newStore"></div><article id="permFeature" class="feature" data-deck>
@@ -95,7 +127,7 @@
 <script src="catalog.js?v=20"></script><script src="script.js?v=17"></script><script src="art.js?v=17"></script>
 <script src="motion.js?v=17"></script>
 <script src="saturation.js?v=21"></script>
-<script src="store.js?v=22e6e4ee1a"></script><script src="edition.js?v=17"></script><script src="island.js?v=17"></script><script src="rig.js?v=3d18"></script>
+<script src="store.js?v=22e6e4ee1a"></script><script src="edition.js?v=17"></script><script src="island.js?v=17"></script><script src="rig.js?v=3d19"></script>
 <script src="compare.js?v=20"></script>
 <script src="dock.js?v=17"></script>
 </body></html>

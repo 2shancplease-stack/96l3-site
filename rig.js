@@ -818,3 +818,56 @@ void main(){}`);
     refresh();
   },{rootMargin:"80px"}).observe(stage);
 })();
+
+/* Only the three outside labels accept input. The canvas remains inert. */
+(() => {
+  const map = document.querySelector("#heroRig .rig-map");
+  if (!map) return;
+  const keys = map.querySelectorAll(".rig-key");
+  let active = null;
+  let pinned = null;
+
+  function show(key) {
+    if (key === active) return;
+    active = key;
+    for (const button of keys) {
+      const open = button === key;
+      button.setAttribute("aria-expanded", String(open));
+      button.parentElement.classList.toggle("is-open", open);
+      document.getElementById(button.getAttribute("aria-controls")).hidden = !open;
+    }
+  }
+
+  function close() {
+    pinned = null;
+    map.classList.remove("is-pinned");
+    show(null);
+  }
+
+  for (const key of keys) {
+    key.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse" && !event.buttons && !pinned) show(key);
+    });
+    key.addEventListener("pointerleave", () => {
+      if (key === active && !pinned && !key.matches(":focus-visible")) close();
+    });
+    key.addEventListener("focus", () => {
+      if (key.matches(":focus-visible")) show(key);
+    });
+    key.addEventListener("blur", () => {
+      if (key === active) close();
+    });
+    key.addEventListener("click", () => {
+      if (pinned === key) return close();
+      pinned = key;
+      map.classList.add("is-pinned");
+      show(key);
+    });
+  }
+  document.addEventListener("pointerdown", event => {
+    if (active && !map.contains(event.target)) close();
+  });
+  document.addEventListener("keydown", event => {
+    if (active && event.key === "Escape") close();
+  });
+})();
