@@ -339,63 +339,10 @@ body {
 .mini-discord {
   display: block;
 }
-/* Interactive 96L3 tower */
-.rig {
-  width: 106%;
-  position: relative;
-  aspect-ratio: 1;
-  justify-self: center;
-  isolation: isolate;
-}
-.rig canvas,
-.rig-preview {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.rig canvas {
-  cursor: grab;
-  touch-action: pan-y pinch-zoom;
-  border-radius: 28px;
-}
-.rig canvas:active {
-  cursor: grabbing;
-}
-.rig canvas:focus-visible {
-  outline: 2px solid #aacfff;
-  outline-offset: 0;
-}
-.rig:before {
-  content: "";
-  position: absolute;
-  inset: -9%;
-  background:
-    radial-gradient(closest-side at 53% 48%, #306eb477, transparent),
-    radial-gradient(closest-side at 73% 65%, #235d9e45, transparent);
-  z-index: -2;
-}
-.rig-shadow {
-  position: absolute;
-  inset: 73% -5% 1%;
-  z-index: -1;
-  background:
-    radial-gradient(ellipse at 50% 50%, #01030a 8%, transparent 65%),
-    radial-gradient(ellipse 31% 42% at 63% 55%, #388afa54, transparent);
-  filter: blur(10px);
-}
 @media (max-width: 760px) {
   .hero {
     gap: 4px;
     padding-top: 12px;
-  }
-  .hero .rig {
-    grid-row: 1;
-    width: min(78vw, 350px, 38svh);
   }
 }
 
