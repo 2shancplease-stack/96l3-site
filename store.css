@@ -188,6 +188,7 @@ header .bag {
   padding: 24px 26px 20px;
 }
 .tile .cap span {
+  margin-left: auto;
   font-size: 19px;
   color: #c5d6ef;
   line-height: 1;
@@ -390,7 +391,6 @@ header .bag {
 }
 .details h1 {
   font-size: clamp(40px, 4.6vw, 70px);
-  margin-top: 12px;
 }
 .details p {
   font-size: 16px;

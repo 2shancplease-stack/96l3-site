@@ -91,7 +91,6 @@
 
     dialog.innerHTML = `<div class="pc-view">
         <div class="pc-head">
-          <div class="pc-brand">96L3 &nbsp; / &nbsp; ${text("ОПТИМИЗАЦИЯ", "PC TUNING")}</div>
           <h2 id="packCompareTitle">${text("СРАВНЕНИЕ <em>ПАКОВ</em>", "COMPARE <em>PACKS</em>")}</h2>
           <button type="button" class="pc-close" autofocus aria-label="${text("Закрыть", "Close")}">${icon("M6 6l12 12M6 18 18 6")}</button>
         </div>

@@ -104,7 +104,7 @@
     const target = g.id === "graphics" ? access : g.id;
     return `<article class="tile" data-pack="${g.id}" style="--ink:${g.color}">
       <a class="tile-info" href="#/pack/${target}">
-        <div class="cap">${g.tag}<span aria-hidden="true">↗︎</span></div>
+        <div class="cap"><span aria-hidden="true">↗︎</span></div>
         <div aria-hidden="true" class="artwell pass-mini">
           <div class="mini-plane">
             <div class="mini-face">
@@ -127,7 +127,7 @@
   function renderStore() {
     let tab = (id, ru, eng) =>
       '<button data-tab="' + id + '" aria-pressed="' + (category === id) + '">' + t(ru, eng) + "</button>";
-    store.innerHTML = `<div class="store-head"><div><div class="cap">01 &nbsp; / &nbsp; 96L3 STORE</div><h2>${t("ВЫБЕРИ СВОЙ <em>АПГРЕЙД</em>", "CHOOSE YOUR <em>UPGRADE</em>")}</h2></div>
+    store.innerHTML = `<div class="store-head"><div><h2>${t("ВЫБЕРИ СВОЙ <em>АПГРЕЙД</em>", "CHOOSE YOUR <em>UPGRADE</em>")}</h2></div>
  <div class="catalog-tools"><div class="tabs">${tab("all", "Все", "All")}${tab("pc", "Оптимизация", "PC tuning")}${tab("games", "Игры", "Gaming")}</div>${category === "games" ? "" : compareControl()}</div></div>
  <div class="tiles">${goods
    .filter((g) => category === "all" || (g.tag.startsWith("PC") ? "pc" : "games") === category)
@@ -158,8 +158,8 @@
     document.body.dataset.pack = g.id;
     page.innerHTML = `<div class="pack-tools"><a class="back" data-up href="#services">← &nbsp;${t("Все услуги", "All services")}</a>${g.tag.startsWith("PC") ? compareControl() : ""}</div>
  <section class="product" style="--ink:${g.color}">
- ${alt ? saturation.markup(g) : `<div class="stage"><div class="cap">96L3 &nbsp; / &nbsp; WINTER</div><div class="orbital" aria-hidden="true"></div>${art(g)}<span>${g.tag}</span></div>`}
- <div class="details"><div class="cap">${g.tag}</div><h1 tabindex="-1">${g.name}</h1><p>${t(g.ru, g.en)}</p>
+ ${alt ? saturation.markup(g) : `<div class="stage"><div class="orbital" aria-hidden="true"></div>${art(g)}</div>`}
+ <div class="details"><h1 tabindex="-1">${g.name}</h1><p>${t(g.ru, g.en)}</p>
  ${options.length ? '<div class="variants">' + options.map((id) => '<a href="#/pack/' + id + '" aria-current="' + (g.id === id ? "page" : "false") + '">' + (alt ? (id === "graphics" ? t("3 дня", "3 days") : t("Навсегда", "Lifetime")) : id.toUpperCase()) + "</a>").join("") + "</div>" : ""}
  <ul>${t(g.details, g.info)
    .split("|")
@@ -437,7 +437,7 @@
   function drawCart() {
     const head = mode === "cart" ? t("Корзина", "Cart") : t("Оформление", "Checkout");
     $("#cartBody").innerHTML =
-      `<div class="drawer-head"><div><div class="cap">96L3 &nbsp; / &nbsp; STORE</div><h2 id="cartLabel">${head}</h2></div><button class="close-x" data-close aria-label="${t("Закрыть", "Close")}">×</button></div>
+      `<div class="drawer-head"><div><h2 id="cartLabel">${head}</h2></div><button class="close-x" data-close aria-label="${t("Закрыть", "Close")}">×</button></div>
  <div id="cartAlert" role="status"></div>
  ${
    !ids.length
