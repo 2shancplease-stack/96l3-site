@@ -2,7 +2,9 @@
 window.saturationPanel = function saturationPanel(art, t) {
   // Both license periods and both locales share one preview, kept until the page is reloaded.
   let split = 50;
-  let amount = 170;
+  const defaultAmount = 220;
+  const leftAmount = 95;
+  let amount = defaultAmount;
   const image = "assets/rust-dome.webp";
   function markup(product) {
     return `<section class="stage sat-panel" aria-label="${t("Пример насыщенности в Rust", "Rust saturation preview")}">
@@ -14,14 +16,14 @@ window.saturationPanel = function saturationPanel(art, t) {
         </button>
       </div>
       <div class="sat-slot">
-        <div class="sat-demo" style="--split:${split}%;--amount:${amount}%">
+        <div class="sat-demo" style="--left-amount:${leftAmount}%;--split:${split}%;--amount:${amount}%">
           <div class="sat-frame">
             <img class="sat-original" src="${image}" width="2048" height="1121" draggable="false" alt="${t("Купол в снежном биоме Rust", "The Dome in the snowy biome in Rust")}">
             <img class="sat-treated" src="${image}" width="2048" height="1121" draggable="false" alt="">
-            <b class="sat-label sat-left" aria-hidden="true">${t("До","Before")}</b>
-            <b class="sat-label sat-right" aria-hidden="true">${t("После","After")}</b>
+            <b class="sat-label sat-left" aria-hidden="true">${t("До","Before")} · ${leftAmount}%</b>
+            <b class="sat-label sat-right" aria-hidden="true">${t("После","After")} · ${amount}%</b>
             <div class="sat-divider" aria-hidden="true"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-5 5 5 5m8-10 5 5-5 5"/></svg></div>
-            <input class="sat-split" type="range" min="0" max="100" step="1" value="${split}" aria-label="${t("Доля исходного кадра слева", "Original image on the left")}">
+            <input class="sat-split" type="range" min="0" max="100" step="1" value="${split}" aria-label="${t("Доля левой части кадра", "Left share of the preview")}">
           </div>
           <div class="sat-options">
             <label for="sat-power">${t("Насыщенность","Saturation")}</label>
@@ -29,7 +31,7 @@ window.saturationPanel = function saturationPanel(art, t) {
             <button type="button" class="sat-reset" aria-label="${t("Сбросить сравнение", "Reset comparison")}" title="${t("Сбросить", "Reset")}">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"/></svg>
             </button>
-            <input id="sat-power" type="range" min="100" max="220" step="5" value="${amount}">
+            <input id="sat-power" type="range" min="100" max="280" step="5" value="${amount}">
             <small>${t("Пример эффекта. Цвета зависят от монитора.","Preview only. Colors vary by display.")}</small>
           </div>
         </div>
@@ -54,17 +56,19 @@ window.saturationPanel = function saturationPanel(art, t) {
       amount = power.valueAsNumber;
       demo.style.setProperty("--split", split + "%");
       demo.style.setProperty("--amount", amount + "%");
-      demo.style.setProperty("--fill", ((amount - 100) / 120 * 100) + "%");
-      position.setAttribute("aria-valuetext", split + "% " + t("исходного кадра","original image"));
+      demo.style.setProperty("--fill", ((amount - Number(power.min)) / (power.max - power.min) * 100) + "%");
+      position.setAttribute("aria-valuetext", split + "% " + t("слева","on the left"));
       power.setAttribute("aria-valuetext", amount + "%");
       output.value = amount + "%";
-      get(".sat-left").hidden = split < 23;
-      get(".sat-right").hidden = split > 77;
+      get(".sat-right").textContent = t("После","After") + " · " + amount + "%";
+      const margin = Math.min(48, 12500 / demo.clientWidth);
+      get(".sat-left").hidden = split < margin;
+      get(".sat-right").hidden = split > 100 - margin;
     }
     demo.addEventListener("input", paint);
     get(".sat-reset").addEventListener("click", () => {
       position.value = 50;
-      power.value = 170;
+      power.value = defaultAmount;
       paint();
     });
     get(".sat-expand").addEventListener("click", () => {
