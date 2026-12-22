@@ -7,10 +7,10 @@ window.saturationPanel = function saturationPanel(art, t) {
   let amount = defaultAmount;
   const image = "assets/rust-dome.webp";
   function markup(product) {
-    return `<section class="stage sat-panel" aria-label="${t("Пример насыщенности в Rust", "Rust saturation preview")}">
+    return `<section class="stage sat-panel" aria-label="${t("Пример насыщенности на мониторе", "Monitor saturation preview")}">
       <div class="sat-heading">
         ${art(product)}
-        <strong>${t("Насыщенность в Rust", "Saturation in Rust")}</strong>
+        <strong>${t("Насыщенность на мониторе", "Monitor saturation")}</strong>
         <button type="button" class="sat-expand" aria-haspopup="dialog" aria-label="${t("Развернуть сравнение","Expand comparison")}">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
         </button>
@@ -36,7 +36,7 @@ window.saturationPanel = function saturationPanel(art, t) {
           </div>
         </div>
       </div>
-      <dialog class="sat-dialog" aria-label="${t("Сравнение в Rust","Rust comparison")}">
+      <dialog class="sat-dialog" aria-label="${t("Сравнение насыщенности на мониторе","Monitor saturation comparison")}">
         <button type="button" class="sat-dismiss" aria-label="${t("Закрыть","Close")}" autofocus>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
