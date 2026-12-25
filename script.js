@@ -205,7 +205,14 @@ const currencyRates = {
   UAH: { rate: 41.5, symbol: "₴", decimals: 0 },
   RUB: { rate: 83, symbol: "₽", decimals: 0 },
 };
-let activeCurrency = localStorage.getItem("96l3-currency") || "USD";
+// Some in-app browsers block storage. Links and manual controls still work.
+function readSiteSetting(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function saveSiteSetting(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Session only. */ }
+}
+let activeCurrency = readSiteSetting("96l3-currency") || "USD";
 if (!Object.hasOwn(currencyRates, activeCurrency)) activeCurrency = "USD";
 const currencyToggle = document.getElementById("currencyToggle"),
   currencyMenu = document.getElementById("currencyMenu"),
@@ -238,7 +245,7 @@ document.addEventListener("click", () =>
 currencyMenu?.querySelectorAll("button").forEach((b) =>
   b.addEventListener("click", () => {
     activeCurrency = b.dataset.currency;
-    localStorage.setItem("96l3-currency", activeCurrency);
+    saveSiteSetting("96l3-currency", activeCurrency);
     renderPrices();
   }),
 );
@@ -549,12 +556,24 @@ function setLang(lang) {
       });
     }
   });
-  localStorage.setItem("96l3-lang-v18", lang);
 }
+// A direct link overrides the language for this visit only.
+const languageKey = "96l3-lang-v18";
+const linkedLanguage = new URLSearchParams(location.search).get("lang");
+setLang(linkedLanguage === "en" || linkedLanguage === "ru"
+  ? linkedLanguage
+  : readSiteSetting(languageKey) === "en" ? "en" : "ru");
 document
   .querySelectorAll("[data-lang]")
-  .forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
-setLang(localStorage.getItem("96l3-lang-v18") || "ru");
+  .forEach((b) => b.addEventListener("click", () => {
+    setLang(b.dataset.lang);
+    saveSiteSetting(languageKey, b.dataset.lang);
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) {
+      url.searchParams.delete("lang");
+      history.replaceState(history.state, "", url);
+    }
+  }));
 // v22 scroll progress + subtle price response
 (() => {
   const bar = document.getElementById("scrollProgress");
