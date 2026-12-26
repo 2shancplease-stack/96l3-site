@@ -1,0 +1,104 @@
+#packPage .product-reviews {
+  --review-color: color-mix(in srgb, var(--pack-hue, #a5baff) 72%, white);
+  margin: clamp(40px, 5vw, 72px) 0 0;
+  width: 100%;
+}
+.product-reviews :is(.pr-heading, .pr-author, .pr-metrics) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.product-reviews h2 {
+  font-size: clamp(25px, 2.45vw, 36px);
+  line-height: 1.14;
+  letter-spacing: -.05em;
+}
+.product-reviews h2 span {
+  margin-left: .5em;
+  color: var(--review-color, #b4c9ff);
+  font-size: .64em;
+  letter-spacing: -.03em;
+}
+.product-reviews .pr-heading a,
+#packPage .product-reviews .pr-more {
+  color: var(--review-color, #b4c9ff);
+  font-size: 14px;
+  font-weight: 650;
+  padding: 11px 0;
+}
+.product-reviews :is(.pr-heading a, .pr-more):hover {
+  text-decoration: underline;
+  text-underline-offset: .28em;
+}
+.product-reviews .pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 20px);
+  margin-top: 16px;
+}
+.product-reviews .pr-entry {
+  padding: clamp(18px, 2vw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  background: #101520;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--review-color) 7%, #11141e), #0f131c);
+  border: 1px solid #ffffff1a;
+  border-radius: 20px;
+}
+.product-reviews .pr-entry:only-child {
+  grid-column: 1 / -1;
+}
+.product-reviews .pr-author b {
+  color: var(--review-color, #b4c9ff);
+}
+.product-reviews .pr-author span,
+.product-reviews .pr-metrics span,
+.product-reviews .pr-note {
+  font-size: 13px;
+  color: #b3bed0;
+}
+.product-reviews blockquote {
+  margin: 0;
+  color: #f0f3fa;
+  font-size: clamp(16px, 1.3vw, 19px);
+  line-height: 1.5;
+  letter-spacing: -.02em;
+}
+.product-reviews .pr-metrics {
+  margin-top: auto;
+  border-top: 1px solid #ffffff17;
+  padding-top: 13px;
+}
+.product-reviews .pr-metrics b {
+  font-size: 17px;
+  letter-spacing: -.03em;
+}
+.product-reviews :is(.pr-more, .pr-note) {
+  margin-top: 11px;
+}
+.product-reviews .pr-more + .pr-grid {
+  margin-top: 4px;
+}
+#packPage .product-reviews.pr-empty {
+  margin-top: 30px;
+  padding: 12px 0;
+  border-block: 1px solid #ffffff1c;
+}
+.product-reviews.pr-empty h2 {
+  font-size: 18px;
+  letter-spacing: -.03em;
+}
+@media (max-width: 760px) {
+  .product-reviews .pr-grid {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 10px;
+  }
+  .product-reviews .pr-heading {
+    gap: 0 12px;
+  }
+}

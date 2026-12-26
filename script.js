@@ -97,8 +97,9 @@ function closeModal() {
   document.body.classList.remove("modal-open");
   if (activePurchase) activePurchase.focus();
 }
-document.querySelectorAll(".buy").forEach((btn) =>
-  btn.addEventListener("click", () => {
+document.addEventListener("click", (event) => {
+    const btn = event.target.closest("button.buy");
+    if (!btn) return;
     activePurchase = btn;
     renderPurchase();
     paidGuide.classList.remove("open");
@@ -115,8 +116,7 @@ document.querySelectorAll(".buy").forEach((btn) =>
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
     modal.querySelector(".modal-close").focus();
-  }),
-);
+});
 modal.querySelector(".modal-close").onclick = closeModal;
 modal.querySelector(".modal-backdrop").onclick = closeModal;
 document.addEventListener("keydown", (e) => {
@@ -133,72 +133,6 @@ paidBtn?.addEventListener("click", () => {
       180,
     );
 });
-// Soft snowflakes behind the content, with a capped animation rate.
-(() => {
-  const c = document.getElementById("particles");
-  if (!c || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const ctx = c.getContext("2d"),
-    sprite = document.createElement("canvas");
-  sprite.width = sprite.height = 48;
-  const s = sprite.getContext("2d");
-  s.translate(24, 24);
-  s.strokeStyle = "#d8edff";
-  s.lineWidth = 1.4;
-  s.lineCap = "round";
-  for (let i = 0; i < 6; i++) {
-    s.save();
-    s.rotate((i * Math.PI) / 3);
-    s.beginPath();
-    s.moveTo(0, 0);
-    s.lineTo(0, -18);
-    s.moveTo(0, -10);
-    s.lineTo(-4, -14);
-    s.moveTo(0, -10);
-    s.lineTo(4, -14);
-    s.stroke();
-    s.restore();
-  }
-  let w = 0,
-    h = 0,
-    flakes = [],
-    last = 0;
-  function resize() {
-    w = c.width = innerWidth;
-    h = c.height = innerHeight;
-    flakes = Array.from(
-      { length: Math.min(44, Math.max(16, Math.floor(w / 32))) },
-      () => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        size: 7 + Math.random() * 11,
-        v: 9 + Math.random() * 14,
-        phase: Math.random() * 6.28,
-        alpha: 0.16 + Math.random() * 0.35,
-      }),
-    );
-  }
-  function draw(t) {
-    requestAnimationFrame(draw);
-    if (document.hidden || t - last < 33) return;
-    const dt = Math.min((t - last) / 1000, 0.06);
-    last = t;
-    ctx.clearRect(0, 0, w, h);
-    for (const f of flakes) {
-      f.y += f.v * dt;
-      f.x += Math.sin(t / 2300 + f.phase) * 4 * dt;
-      if (f.y > h + 20) {
-        f.y = -20;
-        f.x = Math.random() * w;
-      }
-      ctx.globalAlpha = f.alpha;
-      ctx.drawImage(sprite, f.x, f.y, f.size, f.size);
-    }
-    ctx.globalAlpha = 1;
-  }
-  addEventListener("resize", resize);
-  resize();
-  requestAnimationFrame(draw);
-})();
 // Display rates per USD on 2026-12-26 (NBU and Bank of Russia). Checkout uses the seller’s currency.
 const currencyRates = {
   USD: { rate: 1, symbol: "$", decimals: 2 },
@@ -511,8 +445,8 @@ Object.assign(ruToEn, {
 Object.assign(ruToEn, {
   "БОЛЬШЕ FPS.": "MORE FPS.",
   "БОЛЬШЕ ИГРЫ.": "MORE GAME.",
-  "Настроим Windows, BIOS, звук и цвета чтобы твой ПК обрел новые краски.":
-    "We’ll fine-tune Windows, BIOS, sound and colors to bring your PC to life.",
+  "Настроим Windows и BIOS под твои игры. Подберём цвета монитора и звук в наушниках.":
+    "We tune Windows and BIOS for your games, then adjust your display colors and headphone audio.",
   "Выбери, что хочешь улучшить. Все детали заказа и помощь — в нашем Discord.":
     "Choose what you want to improve. Find order details and support in our Discord.",
   "Новый товар в каталоге. Подробности скоро.":

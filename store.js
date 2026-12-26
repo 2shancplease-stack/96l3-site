@@ -1,9 +1,8 @@
 (() => {
   "use strict";
   const $ = (s) => document.querySelector(s),
-    { products, goods, title, valid, price } = window.SHOP;
-  const feature = $("#permFeature"),
-    help = $(".pack-help");
+    { products, goods, title, readable, price, tier, tiers, licenses, licenseMark } = window.SHOP;
+  const help = $(".pack-help");
   const en = () => document.documentElement.lang === "en",
     t = (ru, eng) => (en() ? eng : ru);
   const cart = $("#cartPanel"),
@@ -21,7 +20,7 @@
     }
   };
   let cache = read(storage),
-    ids = valid(cache.ids) ? cache.ids : [],
+    ids = readable(cache.ids) ? cache.ids : [],
     promo = cache.promo === "WINTER" ? "WINTER" : "";
   let category = "all",
     mode = "cart";
@@ -33,13 +32,13 @@
     );
   }
   function save(light = false) {
-    localStorage.setItem(storage, JSON.stringify({ ids, promo }));
+    saveSiteSetting(storage, JSON.stringify({ ids, promo }));
     if (light) syncButtons();
     else refresh();
   }
   function art(g) {
     if (g.featured)
-      return '<div class="artwell"><img src="assets/n96_blue_flame.png" alt="" width="42" height="42"></div>';
+      return '<div class="artwell license-icon">'+licenseMark(g.id)+'</div>';
     return '<div class="artwell" style="--ink:' + g.color + '">' + packArt(g) + "</div>";
   }
   // Use the very same cent rounding and currency conversion as checkout.
@@ -60,15 +59,81 @@
       <small class="offer-tag">${o.code} −20%</small>
     </span>`;
   }
-  function paintPlans() {
-    for (const button of feature.querySelectorAll("[data-plan]")) {
-      const o = offer(button.dataset.plan);
-      const value = button.querySelector(".choice-price");
-      value.innerHTML = o.code ? `<del>${o.regular}</del><b>${o.current}</b>` : o.current;
+  const picked = {};
+  function syncLicenses() {
+    for (const [family, options] of Object.entries(licenses)) {
+      picked[family] = options.find(id => ids.includes(id)) || options[0];
     }
-    const cap = feature.querySelector(".feature-copy .cap");
-    cap.querySelector(".offer-tag")?.remove();
-    if (promo) cap.insertAdjacentHTML("beforeend", `<small class="offer-tag">${promo} −20%</small>`);
+  }
+  syncLicenses();
+  function selectLicense(id) {
+    const family = products[id].family;
+    if (!family || picked[family] === id) return;
+    picked[family] = id;
+    const tile = store.querySelector('[data-family="' + family + '"]');
+    if (tile) tile.outerHTML = licenseTile(family);
+  }
+  function ticket(g) {
+    return `<div class="license-pass" aria-hidden="true">
+      <strong>96L3<i>.</i></strong><div class="license-symbol">${licenseMark(g.id)}</div>
+      <div class="license-caption"><small>${g.name}</small><b>${en() ? g.labelEn : g.label}</b></div>
+      <div class="license-code"></div></div>`;
+  }
+  function licenseOptions(g, detail) {
+    const choices = licenses[g.family].map(id => {
+      const current = g.id === id, item = products[id], o = offer(id);
+      const label = en() ? item.labelEn : item.label;
+      const body = `<span>${label}</span><b>${o.current}</b>${o.code ? "<del>"+o.regular+"</del>" : ""}`;
+      return detail
+        ? `<a href="#/pack/${id}" aria-current="${current ? 'page' : 'false'}">${body}</a>`
+        : `<button type="button" aria-pressed="${current}" data-option="${id}">${body}</button>`;
+    });
+    return `<div class="license-options" role="group" aria-label="${g.name} · ${t("Тарифы","Options")}">${choices.join("")}</div>`;
+  }
+  function licenseSummary(g) {
+    return g.family === "perm"
+      ? t("Разовое использование или бессрочная лицензия.", "Choose one use or a lifetime license.")
+      : t("Временная лицензия на 1, 3, 7 или 30 дней.", "Temporary access for 1, 3, 7 or 30 days.");
+  }
+  function licenseTile(family) {
+    const g = products[picked[family]];
+    return `<article class="license-tile" data-family="${family}" style="--ink:${g.color}">
+      <a class="license-intro" href="#/pack/${g.id}">
+        <div><h3>${family === 'perm' ? 'PERM' : 'TEMP'}<br>SPOOFER</h3>
+        <p>${licenseSummary(g)}</p></div>
+        <div class="license-illustration">${ticket(g)}</div>
+      </a>
+      ${promo ? '<small class="offer-tag">'+promo+' −20%</small>' : ""}
+      ${licenseOptions(g,false)}
+      <div class="license-actions"><a class="detail-link" href="#/pack/${g.id}" aria-label="${t("Подробнее","Details")} — ${g.name}">${t("Подробнее","Details")}</a>${cta(g)}</div>
+    </article>`;
+  }
+  function licenseDetail(g) {
+    const perm = g.family === "perm";
+    const note = !perm
+      ? t("Доступ на выбранный срок. После окончания срока для продолжения понадобится новая лицензия.",
+          "Access lasts for the selected period. To continue after it expires, purchase a new license.")
+      : g.id === "permone"
+        ? t("Одно использование с постоянным результатом. Для повторного запуска понадобится новая лицензия.",
+            "One use with lasting changes. A second use requires another license.")
+        : t("Бессрочная лицензия для повторного использования без продления срока.",
+            "A lifetime license for repeated use with no renewal required.");
+    const other = perm ? "temp" : "perm";
+    return `<section class="product license-detail" data-family="${g.family}" style="--ink:${g.color}">
+     <div class="stage"><div class="artwell">${ticket(g)}</div></div>
+     <div class="details">
+      <h1 tabindex="-1">${g.name}</h1>
+      <p>${note}</p>
+      <h2>${perm ? t("Тип лицензии","License type") : t("Срок доступа","Access period")}</h2>
+      ${licenseOptions(g,true)}
+      <div class="product-row">${amount(g)}${cta(g)}</div>
+      <button type="button" class="outline buy" data-plan="${g.id}" data-kind="spoofer"
+        data-name="${title(g.id)}" data-name-en="${title(g.id,true)}" data-url="${payLink(g.id)}">${t("Купить сейчас", "Buy now")} →</button>
+      <a class="license-other" href="#/pack/${picked[other]}">${t("Посмотреть","View")} ${products[picked[other]].name} →</a>
+     </div>
+    </section>`;
+  }
+  function paintCoupon() {
     const gift = $("#giftToggle");
     gift.classList.toggle("has-offer", !!promo);
     gift.title = promo ? t("WINTER −20% применён", "WINTER −20% applied") : "WINTER −20%";
@@ -129,21 +194,21 @@
       '<button data-tab="' + id + '" aria-pressed="' + (category === id) + '">' + t(ru, eng) + "</button>";
     store.innerHTML = `<div class="store-head"><div><h2>${t("ВЫБЕРИ СВОЙ <em>АПГРЕЙД</em>", "CHOOSE YOUR <em>UPGRADE</em>")}</h2></div>
  <div class="catalog-tools"><div class="tabs">${tab("all", "Все", "All")}${tab("pc", "Оптимизация", "PC tuning")}${tab("games", "Игры", "Gaming")}</div>${category === "games" ? "" : compareControl()}</div></div>
+ ${category === "pc" ? "" : `<div class="license-shelf">${licenseTile("perm")}${licenseTile("temp")}</div>`}
  <div class="tiles">${goods
    .filter((g) => category === "all" || (g.tag.startsWith("PC") ? "pc" : "games") === category)
    .map(passTile)
    .join("")}</div>`;
-    store.insertBefore(feature, store.querySelector(".tiles"));
-    feature.hidden = category !== "all";
-    paintPlans();
+    paintCoupon();
     const grid = store.querySelector(".tiles");
     grid.classList.add("group-" + category);
     grid.append(help);
     packMotion.watch();
   }
   const currentItem = () => {
-    const id = location.hash.match(/^#\/pack\/([a-z]+)$/)?.[1];
-    return Object.hasOwn(products, id) && !products[id].featured ? products[id] : null;
+    const key = location.hash.match(/^#\/pack\/([a-z0-9]+)$/)?.[1];
+    const id = key === "perm" ? "permone" : key === "temp" ? "temp1" : key;
+    return Object.hasOwn(products, id) ? products[id] : null;
   };
   const saturation = window.saturationPanel(art, t);
   // Keep the two licenses in one slot. The price and link use the selected period.
@@ -185,15 +250,28 @@
   }
   function renderPage(g) {
     document.title = title(g.id, en()) + " • 96L3";
+    const reviews = `<div data-product-reviews="${g.id}"></div>`;
+    document.body.style.setProperty("--pack-hue", g.color);
+    document.body.dataset.pack = g.id;
+    const back = `<a class="back" data-up href="#services">← &nbsp;${t("Все услуги", "All services")}</a>`;
+    if (g.featured) {
+      selectLicense(g.id);
+      page.innerHTML = `<div class="pack-tools">${back}</div>${licenseDetail(g)}${reviews}`;
+    } else {
+      renderPack(g, back, reviews);
+    }
+    window.renderProductReviews?.(page.querySelector("[data-product-reviews]"), g.id);
+    syncButtons();
+    packMotion.watch();
+  }
+  function renderPack(g, back, reviews) {
     const alt = ["graphics", "lifetime"].includes(g.id);
     const options = alt
       ? ["graphics", "lifetime"]
       : g.tag.startsWith("PC")
         ? ["standard", "plus", "ultra"]
         : [];
-    document.body.style.setProperty("--pack-hue", g.color);
-    document.body.dataset.pack = g.id;
-    page.innerHTML = `<div class="pack-tools"><a class="back" data-up href="#services">← &nbsp;${t("Все услуги", "All services")}</a>${g.tag.startsWith("PC") ? compareControl() : ""}</div>
+    page.innerHTML = `<div class="pack-tools">${back}${g.tag.startsWith("PC") ? compareControl() : ""}</div>
  <section class="product" style="--ink:${g.color}">
  ${alt ? saturation.markup(g) : `<div class="stage"><div class="orbital" aria-hidden="true"></div>${art(g)}</div>`}
  <div class="details"><h1 tabindex="-1">${g.name}</h1><p>${t(g.ru, g.en)}</p>
@@ -206,10 +284,9 @@
  <div class="product-row">${amount(g)}${cta(g)}</div>
  <button class="outline" data-buy="${g.id}">${t("Купить сейчас", "Buy now")} →</button>
  </div></section>
+ ${reviews}
  ${recommendations(g)}`;
     if (alt) saturation.bind(page.querySelector(".sat-panel"));
-    syncButtons();
-    packMotion.watch();
   }
   const notice = $("#bagNotice"),
     island = $("#island");
@@ -237,7 +314,7 @@
     notice.querySelector(".added-copy").classList.toggle("wide", !!key.featured);
     island.style.setProperty("--item-color", key.color);
     notice.querySelector(".added-icon").innerHTML = key.featured
-      ? '<img src="assets/n96_blue_flame.png" alt="">'
+      ? licenseMark(key.id)
       : packArt(key);
     notice.querySelector("strong").textContent =
       state === "same"
@@ -330,14 +407,15 @@
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       const link = e.target.closest('a[href^="#/pack/"]');
       if (!link || link.target === "_blank") return;
-      const tile = link.closest(".tile");
-      if (tile) origin = { box: packMotion.capture(tile), hash: link.hash };
+      const tile = link.closest(".tile, .license-tile");
+      if (tile?.classList.contains("tile")) origin = { box: packMotion.capture(tile), hash: link.hash };
       if (home.hidden || (!tile && !link.closest("#packCompare"))) return;
       returnTo = {
         scroll: scrollY,
         hash: location.hash,
         element: tile ? link : store.querySelector("[data-compare]"),
         pack: tile?.dataset.pack,
+        family: tile?.dataset.family,
         fromDetail: link.classList.contains("detail-link"),
       };
     },
@@ -349,7 +427,9 @@
     dismiss();
     const g = currentItem(),
       was = !page.hidden;
+    const sameFamily = g?.featured && was && products[document.body.dataset.pack]?.family === g.family;
     if (cart.open) cart.close();
+    if ($("#buyModal").classList.contains("open")) closeModal();
     page.hidden = !g;
     home.hidden = !!g;
     if (!g) {
@@ -360,9 +440,9 @@
     }
     if (g) {
       renderPage(g);
-      scrollTo({ top: 0, behavior: "instant" });
-      if (e) page.querySelector("h1").focus({ preventScroll: true });
-      packMotion.open(g, origin?.hash === location.hash ? origin.box : null, was);
+      if (!sameFamily) scrollTo({ top: 0, behavior: "instant" });
+      if (e) page.querySelector(sameFamily ? '.license-options [aria-current="page"]' : "h1").focus({ preventScroll: true });
+      if (!sameFamily) packMotion.open(g, origin?.hash === location.hash ? origin.box : null, was);
     } else {
       document.title = defaultTitle;
       if (was) {
@@ -373,14 +453,14 @@
           if (home.hidden) return;
           if (restore) {
             scrollTo({ top: pos.scroll, behavior: "instant" });
-            const card = pos.pack ? store.querySelector('.tile[data-pack="' + pos.pack + '"]') : null;
+            const card = pos.family ? store.querySelector('[data-family="' + pos.family + '"]') : pos.pack ? store.querySelector('.tile[data-pack="' + pos.pack + '"]') : null;
             const source = pos.element?.isConnected
               ? pos.element
               : card
-                ? card.querySelector(pos.fromDetail ? ".detail-link" : ".tile-info")
+                ? card.querySelector(pos.fromDetail ? ".detail-link" : ".tile-info, .license-intro")
                 : store.querySelector("[data-compare]");
             source?.focus({ preventScroll: true });
-            packMotion.back?.(card);
+            if (!pos.family) packMotion.back?.(card);
           } else document.getElementById(anchor)?.scrollIntoView({ behavior: "instant" });
         });
         returnTo = null;
@@ -389,14 +469,67 @@
     origin = null;
     if (location.hash === "#cart") openCart();
   }
+  let pendingTier = null;
+  const pcItems = () => ids.filter(tier);
+  const tierBenefit = (id) => id === "plus"
+    ? t("Добавятся настройка BIOS, процессора и видеокарты, проверка температур и стабильности.", "Adds BIOS, CPU and GPU tuning, temperature and stability checks.")
+    : id === "ultra"
+      ? t("Включает OPTI PLUS, распределение ядер и замеры FPS и 1% low.", "Includes OPTI PLUS, CPU core allocation and FPS and 1% low tests.")
+      : t("Настройка Windows и игр без настройки BIOS.", "Windows and game setup without BIOS tuning.");
+  const tierDifference = (from, to) => {
+    const delta = lineValue(to, promo) - lineValue(from, promo);
+    return (delta < 0 ? "−" : "+") + formatLines(Math.abs(delta));
+  };
+  function suggestTier() {
+    const [current] = pcItems();
+    const next = current && tiers[tiers.indexOf(current)+1];
+    if (!next) return "";
+    return `<aside class="tier-offer">
+      <b>${t("Перейти на","Upgrade to")} ${products[next].name}?</b>
+      <p>${tierBenefit(next)}</p>
+      <button class="outline" type="button" data-upgrade="${next}">${t("Заменить","Replace")} ${products[current].name} · ${tierDifference(current,next)}</button>
+    </aside>`;
+  }
+  function tierChoice() {
+    const previous = pcItems();
+    const legacy = previous.length > 1;
+    const id = pendingTier?.id;
+    const heading = legacy ? t("Оставь один пак","Choose one pack") : t("Заменить пак?","Switch packs?");
+    const choices = [...new Set([...previous,id].filter(Boolean))].sort((a,b)=>tiers.indexOf(a)-tiers.indexOf(b));
+    return `<div class="drawer-head"><h2 id="cartLabel">${heading}</h2><button class="close-x" data-close aria-label="${t("Закрыть","Close")}">×</button></div>
+      <div class="tier-choice">
+        <p>${t("Каждый старший пак уже включает младшие. Остальные товары в корзине сохранятся.",
+          "Each higher tier includes the lower tiers. Your other items will stay in the cart.")}</p>
+        ${choices.map(k=>`<div class="tier-offer"><b>${products[k].name} <span>${offer(k).current}</span></b><p>${tierBenefit(k)}</p>
+          ${legacy ? `<button type="button" class="outline" data-keep="${k}">${t("Оставить", "Keep")} ${products[k].name}</button>` : ""}</div>`).join("")}
+        ${legacy ? "" : `<button type="button" class="hot" data-keep="${id}">${t("Перейти на","Switch to")} ${products[id].name} · ${tierDifference(previous[0],id)}</button>
+          <button type="button" class="soft" data-close>${t("Оставить","Keep")} ${products[previous[0]].name}</button>`}
+      </div>`;
+  }
+  function setTier(id) {
+    if (!tier(id) || !pcItems().length) return;
+    const first = ids.findIndex(tier);
+    ids = ids.filter(k=>!tier(k));
+    ids.splice(first,0,id);
+    mode = pendingTier?.buy && pendingTier.id === id ? "pay" : "cart";
+    pendingTier = null;
+    save();
+    cart.scrollTop = 0;
+    cart.querySelector(".close-x")?.focus({preventScroll:true});
+  }
   function add(id, buy, button) {
+    if (tier(id) && pcItems().some(k=>k!==id)) {
+      pendingTier = {id,buy};
+      openCart("change");
+      return;
+    }
     if (!Object.hasOwn(products, id)) return;
     const isGraphics = ["graphics", "lifetime"].includes(id);
     const previous = ids.findIndex((k) =>
       isGraphics
         ? ["graphics", "lifetime"].includes(k)
         : products[id].featured
-          ? products[k].featured
+          ? products[k].family === products[id].family
           : id === k,
     );
     let state = "same";
@@ -414,6 +547,7 @@
         updatePass(tile, id);
       }
     }
+    if (products[id].featured) selectLicense(id);
     if (state !== "same") save(true);
     if (buy) openCart("pay");
     else {
@@ -426,12 +560,15 @@
   function openCart(next = "cart") {
     dismiss();
     mode = next;
+    if (next !== "change") pendingTier = null;
     drawCart();
     if (!cart.open) cart.showModal();
     document.body.classList.add("bag-open");
     cart.scrollTop = 0;
   }
   cart.addEventListener("close", () => {
+    pendingTier = null;
+    mode = "cart";
     document.body.classList.remove("bag-open");
     if (currentItem()) renderPage(currentItem());
     if (location.hash === "#cart") history.replaceState(null, "", location.pathname + location.search);
@@ -443,7 +580,7 @@
     return ids
       .map(
         (k) =>
-          `<div class="basket-line">${art(products[k])}<div><a href="${products[k].featured ? "#services" : "#/pack/" + k}" ${products[k].featured ? "data-browse" : ""}>${title(k, en())}</a><span class="cart-price">${promo ? `<del>${money(products[k].price)}</del> ` : ""}<b>${offer(k).current}</b></span></div><button class="close-x" data-del="${k}" aria-label="${t("Удалить", "Remove")} ${title(k, en())}">×</button></div>`,
+          `<div class="basket-line">${art(products[k])}<div><a href="#/pack/${k}">${title(k, en())}</a><span class="cart-price">${promo ? `<del>${money(products[k].price)}</del> ` : ""}<b>${offer(k).current}</b></span></div><button class="close-x" data-del="${k}" aria-label="${t("Удалить", "Remove")} ${title(k, en())}">×</button></div>`,
       )
       .join("");
   }
@@ -472,6 +609,10 @@
       : `<form id="coupon"><input autocomplete="off" name="code" maxlength="24" placeholder="${t("Промокод", "Promo code")}" aria-label="${t("Промокод", "Promo code")}" required><button class="outline">${t("Применить", "Apply")}</button></form><div id="codeError" role="status"></div>`;
   }
   function drawCart() {
+    if (pcItems().length > 1 || (pendingTier && mode === "change")) {
+      $("#cartBody").innerHTML = tierChoice();
+      return;
+    }
     const head = mode === "cart" ? t("Корзина", "Cart") : t("Оформление", "Checkout");
     $("#cartBody").innerHTML =
       `<div class="drawer-head"><div><h2 id="cartLabel">${head}</h2></div><button class="close-x" data-close aria-label="${t("Закрыть", "Close")}">×</button></div>
@@ -481,7 +622,7 @@
      ? `<div class="empty">${art(products.standard)}<h3>${t("Здесь пока пусто", "Your cart is empty")}</h3>${promo ? coupon() : ""}<a href="#services" data-browse class="hot">${t("Выбрать пак", "Browse packs")} →</a></div>`
      : mode === "pay"
        ? checkout()
-       : `<div class="basket">${rows()}</div>${coupon()}${totals()}
+       : `<div class="basket">${rows()}</div>${suggestTier()}${coupon()}${totals()}
  <button class="hot wide" data-pay>${t("Оформить заказ", "Checkout")} →</button><button class="soft" data-close>${t("Продолжить покупки", "Keep shopping")}</button>`
  }`;
   }
@@ -520,6 +661,12 @@
       syncButtons();
       store.querySelector('[data-tab="' + category + '"]').focus({ preventScroll: true });
     }
+    if (d.option) {
+      dismiss();
+      selectLicense(d.option);
+      syncButtons();
+      store.querySelector('[data-option="'+d.option+'"]').focus({preventScroll:true});
+    }
     if (d.period) {
       dismiss();
       access = d.period;
@@ -532,6 +679,7 @@
       dismiss();
       window.packCompare.open(b, currentItem()?.id);
     }
+    if (d.keep || d.upgrade) setTier(d.keep || d.upgrade);
     if (d.add) add(d.add, false, b);
     if (d.buy) add(d.buy, true);
     if (d.del) {
@@ -549,12 +697,16 @@
     if (b.closest("#cartPanel") && b.getAttribute("href") === location.hash) cart.close();
     if (d.lang || d.currency) refresh();
   });
+  document.addEventListener("96l3:rates", () => { dismiss(); refresh(); });
   window.addEventListener("hashchange", navigate);
   window.addEventListener("storage", (e) => {
     if (e.key !== storage && e.key !== null) return;
     dismiss();
+    pendingTier = null;
+    mode = "cart";
     cache = read(storage);
-    ids = valid(cache.ids) ? cache.ids : [];
+    ids = readable(cache.ids) ? cache.ids : [];
+    syncLicenses();
     access = ids.includes("lifetime") ? "lifetime" : "graphics";
     promo = cache.promo === "WINTER" ? "WINTER" : "";
     refresh();

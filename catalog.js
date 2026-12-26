@@ -108,30 +108,40 @@
     price: 1499,
     link: 6466591,
   };
-  // Use the same price and offer as the original direct-purchase button.
-  const plans = [];
-  for (const button of root.document?.querySelectorAll("[data-plan]") || []) {
-    const {plan: id, name, nameEn, url} = button.dataset;
-    const price = Math.round(Number(button.querySelector("[data-usd]").dataset.usd) * 100);
-    const link = Number(new URL(url).searchParams.get("id_d"));
-    products[id] = { id, name, nameEn, price, link, featured: true, color: "#bc80ff" };
-    plans.push(id);
+  // Keep the license period, amount in cents and Oplata.info product together.
+  const licenses = { perm: [], temp: [] };
+  for (const [family, id, label, labelEn, price, link] of [
+    ["perm","permone","1 использование","Single use",1999,6466594],
+    ["perm","permlife","Навсегда","Lifetime",11999,6466596],
+    ["temp","temp1","1 день","1 day",249,6466576],
+    ["temp","temp3","3 дня","3 days",599,6466581],
+    ["temp","temp7","7 дней","7 days",1399,6466582],
+    ["temp","temp30","30 дней","30 days",2999,6466587],
+  ]) {
+    const name = family === "perm" ? "Perm Spoofer" : "Temp Spoofer";
+    licenses[family].push(id);
+    products[id] = { id, name, family, label, labelEn, price, link, featured: true,
+      color: family === "perm" ? "#cd9fff" : "#a8acff" };
   }
-  const title = (id, english = false) =>
-    products[id].featured ? (english ? products[id].nameEn : products[id].name) :
-    products[id].name +
-    ({
+  const tiers = ["standard", "plus", "ultra"];
+  const tier = (id) => tiers.includes(id);
+  const title = (id, english = false) => {
+    const g = products[id];
+    if (g.featured) return g.name + " — " + (english ? g.labelEn : g.label);
+    return g.name + ({
       graphics: english ? " · 3 days" : " · 3 дня",
       lifetime: english ? " · Lifetime" : " · Навсегда",
     }[id] || "");
-  const valid = (ids) =>
-    Array.isArray(ids) &&
-    ids.length > 0 &&
-    ids.length <= goods.length + (plans.length ? 1 : 0) &&
-    plans.filter(id => ids.includes(id)).length <= 1 &&
+  };
+  // Older carts could contain overlapping PC tiers. Let the buyer choose
+  // which tier to keep before showing any checkout links.
+  const readable = (ids) =>
+    Array.isArray(ids) && ids.length > 0 && ids.length <= Object.keys(products).length &&
     ids.every((id) => typeof id === "string" && Object.hasOwn(products, id)) &&
     new Set(ids).size === ids.length &&
+    Object.values(licenses).every((plans) => plans.filter(id => ids.includes(id)).length <= 1) &&
     !(ids.includes("graphics") && ids.includes("lifetime"));
+  const valid = (ids) => readable(ids) && ids.filter(tier).length <= 1;
   function price(ids, code = "") {
     if (!valid(ids) || !["", "WINTER"].includes(code))
       throw Error("Invalid cart");
@@ -142,6 +152,13 @@
         : 0;
     return { subtotal, discount, total: subtotal - discount };
   }
-  const data = { goods, products, title, valid, price };
+  function licenseMark(id) {
+    if (id === "permone") return '<img src="assets/n96_blue_flame.png" alt="">';
+    const shape = id === "permlife"
+      ? '<path d="M32 32C21 14 6 14 6 32S21 50 32 32S58 14 58 32S43 50 32 32Z"/>'
+      : '<circle cx="32" cy="32" r="26"/><path d="M32 16v17l11 6"/>';
+    return '<svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round">' + shape + '</svg>';
+  }
+  const data = { licenseMark, goods, products, title, valid, price, readable, licenses, tiers, tier };
   root.SHOP=data;
 })(globalThis);

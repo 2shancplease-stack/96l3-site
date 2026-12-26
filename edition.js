@@ -2,8 +2,7 @@
   "use strict";
   const q = (s) => document.querySelector(s),
     t = (ru, en) => (document.documentElement.lang === "en" ? en : ru);
-  const art = q("#permFeature"),
-    grid = q("#reviewGrid"),
+  const grid = q("#reviewGrid"),
     controls = q("#reviewControls"),
     layout = q("#reviewLayout");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -154,133 +153,6 @@
     return card;
   });
   const pool = [...recent, ...legacy];
-  const decks = [];
-  function carousel(host, selector, delay) {
-    const items = Array.from(host.querySelectorAll(selector)),
-      nav = host.querySelector(".deck-nav");
-    let active = 0,
-      paused = reduced.matches,
-      timer,
-      visible = false;
-    const prev = el("button", "", "←"),
-      next = el("button", "", "→"),
-      pause = el("button", ""),
-      counter = el("span", "sequence");
-    nav.append(prev, counter, next, pause);
-    const schedule = () => {
-      clearTimeout(timer);
-      if (!flight.length && !paused && visible && !document.hidden)
-        timer = setTimeout(() => move(1), delay);
-    };
-    function labels() {
-      prev.setAttribute("aria-label", t("Назад", "Previous"));
-      next.setAttribute("aria-label", t("Вперёд", "Next"));
-      pause.setAttribute(
-        "aria-label",
-        paused ? t("Продолжить", "Play") : t("Пауза", "Pause"),
-      );
-      pause.textContent = paused ? "▶" : "Ⅱ";
-      host.classList.toggle("is-paused", paused);
-      nav.setAttribute(
-        "aria-label",
-        host === art
-          ? t("Карточки вариантов", "Option cards")
-          : t("Отзывы о Perm Spoofer", "Perm Spoofer reviews"),
-      );
-    }
-    const area = host.querySelector(".pass-stack");
-    let requested = 0, flight = [];
-    function render() {
-      items.forEach((item, i) => {
-        item.dataset.rank = (i - active + items.length) % items.length;
-      });
-      counter.textContent =
-        String(active + 1).padStart(2, "0") +
-        " / " +
-        String(items.length).padStart(2, "0");
-      labels();
-    }
-    function finishFlight() {
-      // The DOM already contains the target arrangement.
-      for (const animation of flight) animation.finish();
-    }
-    function swap() {
-      if (flight.length) return;
-      if (requested === active) return schedule();
-      active = requested;
-      render();
-      if (reduced.matches || document.hidden || !area.offsetWidth || !area.animate)
-        return schedule();
-
-      // Identical offsets keep both passes in sync even when a frame is missed.
-      // Depth changes only while the passes are side by side, with a clear gap.
-      const front = { transform: "var(--front-pose)", filter: "brightness(1)", zIndex: "2" };
-      const rear = { transform: "var(--rear-pose)", filter: "brightness(.78)", zIndex: "1" };
-      const open = { transform: "var(--open-pose)", filter: "brightness(.99)" };
-      flight = items.map((item, i) => {
-        const [from, to] = i === active ? [rear, front] : [front, rear];
-        return item.animate([
-          { ...from, offset: 0, easing: "cubic-bezier(.38,0,.24,1)" },
-          { ...open, offset: .47, zIndex: from.zIndex },
-          { ...open, offset: .53, zIndex: to.zIndex, easing: "cubic-bezier(.35,0,.18,1)" },
-          { ...to, offset: 1 },
-        ], { duration: 840 });
-      });
-      Promise.allSettled(flight.map(a => a.finished)).then(() => {
-        flight = [];
-        swap();
-      });
-    }
-    function move(step, manual = false) {
-      clearTimeout(timer);
-      if (manual) {
-        paused = true;
-        labels();
-      }
-      // Taps during the current swap change only the final requested position.
-      requested = (requested + step + items.length) % items.length;
-      swap();
-    }
-    prev.onclick = () => move(-1, true);
-    next.onclick = () => move(1, true);
-    pause.onclick = () => {
-      paused = !paused;
-      labels();
-      schedule();
-    };
-    let start;
-    area.addEventListener("pointerdown", (e) => {
-      start = e.clientX;
-      if (e.pointerType !== "mouse") area.setPointerCapture(e.pointerId);
-    });
-    area.addEventListener("pointerup", (e) => {
-      if (Math.abs(e.clientX - start) > 34)
-        move(e.clientX < start ? 1 : -1, true);
-      start = undefined;
-    });
-    area.addEventListener("pointercancel", () => (start = undefined));
-    new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        if (!visible) finishFlight();
-        schedule();
-      },
-      { threshold: 0.2 },
-    ).observe(host);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) finishFlight();
-      schedule();
-    });
-    reduced.addEventListener("change", () => {
-      paused = reduced.matches;
-      if (paused) finishFlight();
-      labels();
-      schedule();
-    });
-    render();
-    decks.push(labels);
-  }
-  carousel(art, ".pass", 4200);
   // Each review remains a single DOM element in both the carousel and the list.
   const region = q("#reviews"),
     viewport = q(".review-viewport"),
@@ -828,7 +700,6 @@
   });
   document.querySelectorAll("[data-lang]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      decks.forEach((label) => label());
       render();
     }),
   );

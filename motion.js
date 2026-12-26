@@ -20,7 +20,7 @@
       track.delete(el);
     }
     for (const el of document.querySelectorAll(
-      ".tile .artwell, #packPage .artwell, #permFeature .showcase",
+      ".tile .artwell, #packPage .artwell",
     )) {
       if (track.has(el)) continue;
       track.add(el);
@@ -63,11 +63,7 @@
     chip.setAttribute("aria-hidden", "true");
     chip.style.setProperty("--ink", item.color);
     chip.style.width = size + "px";
-    chip.innerHTML = !item.featured
-      ? packArt(item)
-      : item.id === "permlife"
-        ? '<svg viewBox="0 0 110 64" fill="none" stroke="currentColor" stroke-width="10"><path d="M55 32C42 14 35 9 25 9A23 23 0 1 0 25 55C45 55 65 9 85 9A23 23 0 1 1 85 55C74 55 68 50 55 32Z"/></svg>'
-        : '<img alt="" src="assets/n96_blue_flame.png">';
+    chip.innerHTML = item.featured ? window.SHOP.licenseMark(item.id) : packArt(item);
     if (item.featured) chip.classList.add("pass-ghost");
     document.body.append(chip);
     return chip;
