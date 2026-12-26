@@ -51,7 +51,7 @@
   });
   const rect = (node) => node?.getBoundingClientRect();
   const onScreen = (r) => r && r.height > 0 && r.width > 0 && r.bottom > 70 && r.top < innerHeight;
-  const emblemOf = (node) => node?.querySelector(".mini-stamp") || node?.querySelector(".artwell");
+  const emblemOf = (node) => node?.querySelector(".license-deck, .mini-stamp") || node?.querySelector(".artwell");
   const center = (r) => ({
     x: r.left + r.width / 2,
     y: r.top + r.height / 2,
@@ -97,7 +97,7 @@
   }
   function fly(item, button) {
     if (!canMove() || !button) return;
-    const product = button.closest(".product, .tile");
+    const product = button.closest(".product, .tile, .license-tile");
     let source = rect(emblemOf(product));
     if (!onScreen(source) || source.top < 34 || source.bottom > innerHeight + 36) source = rect(button);
     // Between the phone and desktop layouts the receipt covers the usual
@@ -159,7 +159,7 @@
     if (!node || !canMove()) return null;
     const frame = rect(node);
     if (!onScreen(frame)) return null;
-    const tile = node.matches(".tile");
+    const tile = node.matches(".tile, .license-tile");
     const title = tile ? node.querySelector("h3") : page.querySelector("h1");
     return {
       node,
@@ -257,7 +257,21 @@
     if (onScreen(from.emblem) && onScreen(to.emblem)) {
       const first = center(from.emblem),
         last = center(to.emblem);
-      const chip = (current.chip = ghost(item, last.size, "lifting"));
+      // Move only the decorative artwork. The live controls stay on the page.
+      const deck = from.node.querySelector(".license-deck");
+      let chip;
+      if (deck) {
+        chip = deck.cloneNode(true);
+        chip.removeAttribute("data-scene");
+        chip.dataset.family = item.family;
+        chip.classList.remove("playing");
+        chip.classList.add("pack-ghost", "license-transfer");
+        chip.style.width = to.emblem.width + "px";
+        document.body.append(chip);
+      } else {
+        chip = ghost(item, last.size, "lifting");
+      }
+      current.chip = chip;
       const source = at(first.x, first.y, first.size / last.size);
       const end = at(last.x, last.y, 1);
       from.node.classList.add("pack-source");
@@ -314,7 +328,9 @@
     previous = null;
     if (!from || !outgoing?.to || !page.hidden) return;
     const { item, to } = outgoing;
-    if (node.dataset.pack !== (item.id === "lifetime" ? "graphics" : item.id)) return;
+    if (item.featured) {
+      if (node.querySelector(".license-deck")?.dataset.variant !== item.id) return;
+    } else if (node.dataset.pack !== (item.id === "lifetime" ? "graphics" : item.id)) return;
     rise(item, from, to, false);
   }
   function open(item, from, switching) {

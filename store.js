@@ -71,13 +71,53 @@
     if (!family || picked[family] === id) return;
     picked[family] = id;
     const tile = store.querySelector('[data-family="' + family + '"]');
-    if (tile) tile.outerHTML = licenseTile(family);
+    if (tile) {
+      tile.outerHTML = licenseTile(family);
+      window.licenseDecks?.sync();
+    }
   }
-  function ticket(g) {
-    return `<div class="license-pass" aria-hidden="true">
-      <strong>96L3<i>.</i></strong><div class="license-symbol">${licenseMark(g.id)}</div>
-      <div class="license-caption"><small>${g.name}</small><b>${en() ? g.labelEn : g.label}</b></div>
-      <div class="license-code"></div></div>`;
+  function ticket(g, detail) {
+    const term = en() ? g.labelEn : g.label;
+    const stamp = g.id === "permlife" ? "∞" : g.id === "permone" ? "1×" : g.id.slice(4) + "D";
+    const name = g.name.toUpperCase();
+    const mark = g.family === "perm" ? licenseMark(g.id) :
+      `<svg class="dial" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
+         <circle cx="32" cy="32" r="26" stroke-width="4.3"/>
+         <path d="M32 11v2m21 19h-2M32 53v-2M11 32h2" stroke-width="2.5"/>
+         <path class="hour" d="M32 32l10 5" stroke-width="4.7"/>
+         <path class="minute" d="M32 32V16" stroke-width="4.2"/>
+       </svg>`;
+    return `<div class="license-deck" data-scene="${detail ? 'page' : 'shelf'}-${g.family}" data-variant="${g.id}" aria-hidden="true">
+      <div class="pass-orbit"><i></i><i></i></div>
+      <div class="pass-slot" data-side="left" data-layer="front">
+        <div class="license-pass pass-main">
+          <strong>96L3<i>.</i></strong><div class="license-symbol">${mark}</div>
+          <div class="license-caption"><small>${name}</small><b>${term}</b></div>
+          <div class="license-code"></div>
+        </div>
+      </div>
+      <div class="pass-slot" data-side="right" data-layer="back">
+        <div class="license-pass pass-foil">
+          <strong>96L3<i>.</i></strong>
+          <svg class="pass-chip" viewBox="0 0 50 38" aria-hidden="true"><rect x="1" y="1" width="48" height="36" rx="8" fill="currentColor"/><path d="M17 1v10l-5 5v6l5 5v10M33 1v10l5 5v6l-5 5v10M17 11h16M17 27h16M1 16h11m26 0h11M1 22h11m26 0h11" fill="none" stroke="#382a67" stroke-width="1.5"/></svg>
+          <div class="pass-stamp">${stamp}</div>
+          <div class="license-caption"><small>${name}</small><b>${term}</b></div>
+        </div>
+      </div>
+    </div>`;
+  }
+  function deckNav(g) {
+    const ids = licenses[g.family], index = ids.indexOf(g.id);
+    const dir = (step, label) => `<button type="button" data-turn="${step}" aria-label="${label}">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">
+       <path d="M3 10h14m-6-6 6 6-6 6"/>
+      </svg></button>`;
+    return `<div class="license-nav" role="group" aria-label="${g.name} · ${t('Выбор тарифа','Select a plan')}">
+      ${dir(-1,t("Предыдущий тариф","Previous plan"))}
+      <output aria-live="polite">0${index+1} <i>/ 0${ids.length}</i></output>
+      ${dir(1,t("Следующий тариф","Next plan"))}
+      <button type="button" data-pause-deck aria-label="${t("Приостановить анимацию","Pause animation")}"><i></i></button>
+    </div>`;
   }
   function licenseOptions(g, detail) {
     const choices = licenses[g.family].map(id => {
@@ -98,11 +138,16 @@
   function licenseTile(family) {
     const g = products[picked[family]];
     return `<article class="license-tile" data-family="${family}" style="--ink:${g.color}">
-      <a class="license-intro" href="#/pack/${g.id}">
-        <div><h3>${family === 'perm' ? 'PERM' : 'TEMP'}<br>SPOOFER</h3>
-        <p>${licenseSummary(g)}</p></div>
-        <div class="license-illustration">${ticket(g)}</div>
-      </a>
+      <div class="license-intro">
+        <a class="license-copy" href="#/pack/${g.id}">
+          <h3>${family === 'perm' ? 'PERM' : 'TEMP'}<br><em>SPOOFER</em></h3>
+          <p>${licenseSummary(g)}</p>
+        </a>
+        <div class="license-illustration">
+          <a class="license-art-link" href="#/pack/${g.id}" tabindex="-1" aria-hidden="true">${ticket(g,false)}</a>
+          ${deckNav(g)}
+        </div>
+      </div>
       ${promo ? '<small class="offer-tag">'+promo+' −20%</small>' : ""}
       ${licenseOptions(g,false)}
       <div class="license-actions"><a class="detail-link" href="#/pack/${g.id}" aria-label="${t("Подробнее","Details")} — ${g.name}">${t("Подробнее","Details")}</a>${cta(g)}</div>
@@ -120,7 +165,7 @@
             "A lifetime license for repeated use with no renewal required.");
     const other = perm ? "temp" : "perm";
     return `<section class="product license-detail" data-family="${g.family}" style="--ink:${g.color}">
-     <div class="stage"><div class="artwell">${ticket(g)}</div></div>
+     <div class="stage"><div class="artwell">${ticket(g,true)}</div>${deckNav(g)}</div>
      <div class="details">
       <h1 tabindex="-1">${g.name}</h1>
       <p>${note}</p>
@@ -204,6 +249,7 @@
     grid.classList.add("group-" + category);
     grid.append(help);
     packMotion.watch();
+    window.licenseDecks?.sync();
   }
   const currentItem = () => {
     const key = location.hash.match(/^#\/pack\/([a-z0-9]+)$/)?.[1];
@@ -261,6 +307,7 @@
       renderPack(g, back, reviews);
     }
     window.renderProductReviews?.(page.querySelector("[data-product-reviews]"), g.id);
+    window.licenseDecks?.sync();
     syncButtons();
     packMotion.watch();
   }
@@ -408,12 +455,12 @@
       const link = e.target.closest('a[href^="#/pack/"]');
       if (!link || link.target === "_blank") return;
       const tile = link.closest(".tile, .license-tile");
-      if (tile?.classList.contains("tile")) origin = { box: packMotion.capture(tile), hash: link.hash };
+      if (tile) origin = { box: packMotion.capture(tile), hash: link.hash };
       if (home.hidden || (!tile && !link.closest("#packCompare"))) return;
       returnTo = {
         scroll: scrollY,
         hash: location.hash,
-        element: tile ? link : store.querySelector("[data-compare]"),
+        element: tile ? (link.classList.contains("license-art-link") ? tile.querySelector(".license-copy") : link) : store.querySelector("[data-compare]"),
         pack: tile?.dataset.pack,
         family: tile?.dataset.family,
         fromDetail: link.classList.contains("detail-link"),
@@ -434,14 +481,19 @@
     home.hidden = !!g;
     if (!g) {
       page.replaceChildren();
+      window.licenseDecks?.sync();
       delete document.body.dataset.pack;
       document.body.style.removeProperty("--pack-hue");
       packMotion.watch();
     }
     if (g) {
+      const arrow = sameFamily && document.activeElement?.dataset.turn;
       renderPage(g);
       if (!sameFamily) scrollTo({ top: 0, behavior: "instant" });
-      if (e) page.querySelector(sameFamily ? '.license-options [aria-current="page"]' : "h1").focus({ preventScroll: true });
+      if (e) {
+        const selector = arrow ? `[data-turn="${arrow}"]` : sameFamily ? '.license-options [aria-current="page"]' : "h1";
+        page.querySelector(selector)?.focus({ preventScroll:true });
+      }
       if (!sameFamily) packMotion.open(g, origin?.hash === location.hash ? origin.box : null, was);
     } else {
       document.title = defaultTitle;
@@ -457,10 +509,10 @@
             const source = pos.element?.isConnected
               ? pos.element
               : card
-                ? card.querySelector(pos.fromDetail ? ".detail-link" : ".tile-info, .license-intro")
+                ? card.querySelector(pos.fromDetail ? ".detail-link" : ".tile-info, .license-copy")
                 : store.querySelector("[data-compare]");
             source?.focus({ preventScroll: true });
-            if (!pos.family) packMotion.back?.(card);
+            packMotion.back?.(card);
           } else document.getElementById(anchor)?.scrollIntoView({ behavior: "instant" });
         });
         returnTo = null;
@@ -661,11 +713,21 @@
       syncButtons();
       store.querySelector('[data-tab="' + category + '"]').focus({ preventScroll: true });
     }
+    if (d.turn) {
+      const owner = b.closest(".license-tile, .license-detail");
+      const options = [...owner.querySelectorAll(".license-options > *")];
+      const current = options.findIndex(item => item.matches('[aria-current="page"],[aria-pressed="true"]'));
+      options[(current + Number(d.turn) + options.length) % options.length].click();
+      return;
+    }
     if (d.option) {
       dismiss();
+      const arrow = document.activeElement?.dataset.turn;
       selectLicense(d.option);
       syncButtons();
-      store.querySelector('[data-option="'+d.option+'"]').focus({preventScroll:true});
+      const option = store.querySelector('[data-option="'+d.option+'"]');
+      const target = arrow ? option.closest(".license-tile").querySelector(`[data-turn="${arrow}"]`) : option;
+      target.focus({preventScroll:true});
     }
     if (d.period) {
       dismiss();
