@@ -15,15 +15,15 @@
   font-size: clamp(54px, 7.7vw, 105px);
   font-weight: 855;
   font-kerning: none;
-  line-height: 1;
+  line-height: 1.06;
   text-align: left;
   letter-spacing: -.008em;
   word-spacing: normal;
   color: #f5f8ff;
   white-space: nowrap;
-  overflow: clip;
 }
-.hero-headline > span { min-width: 0 }
+/* Keep each line's selection paint out of the neighbouring glyphs, especially Д. */
+.hero-headline > span { min-width: 0; overflow: clip }
 .hero-headline > span:empty { display: none }
 .hero-headline > span:nth-child(2) { letter-spacing: -.0244em }
 .hero-headline > span:last-child {
