@@ -62,7 +62,7 @@
   left: -9px;
   top: calc(50% + var(--expanded-h) / 2 + 9px);
   z-index: 4;
-  width: min(305px, 100vw - 64px);
+  width: min(260px, 100vw - 64px);
   max-height: calc(100dvh - 120px - env(safe-area-inset-top, 0px));
   overflow: auto;
   overscroll-behavior: contain;
@@ -79,8 +79,8 @@
 }
 #island.compact .club-pop { top: calc(50% + var(--compact-h) / 2 + 9px); }
 .club-pop-title { display: block; font-size: 16px; font-weight: 550; letter-spacing: -.016em; margin-bottom: 9px; }
-.club-pop dl { margin: 0 0 11px; }
-.club-pop dl > div {
+.club-pop dl {
+  margin: 0 0 9px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -91,7 +91,6 @@
 }
 .club-pop dt { color: #bdd0e7; }
 .club-pop dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
-.club-pop .club-no-wait dd { color: #b6c4d6; font-weight: 400; }
 .club-pop .club-online dd { white-space: nowrap; }
 .club-pop .club-online.is-online dd { color: #7deac0; }
 .club-pop .club-online.is-online dd::before {
@@ -104,8 +103,7 @@
   border-radius: 50%;
   background: #54deaa;
 }
-.club-pop .club-dim { font-size: 12px; font-weight: 400; }
-.club-pop .club-link { margin-top: 9px; font-weight: 500; letter-spacing: 0; }
+.club-pop .club-link { font-weight: 500; letter-spacing: 0; }
 @media (max-width: 345px) {
   .club-pop { padding: 14px; font-size: 12px; }
 }

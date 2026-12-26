@@ -97,44 +97,22 @@
   indicator.setAttribute("aria-controls", pop.id);
   logo.before(brand);
   brand.append(logo, indicator, pop);
-  let live = null, checking = false, checkedAt = 0;
+  let discordOnline = null, checking = false, checkedAt = 0;
   function renderStatus() {
     const title = t("Статус магазина", "Store status");
-    const count = live?.discordOnline;
-    const available = Number.isSafeInteger(count) && count >= 0;
-    const number = available ? count.toLocaleString(locale()) : "—";
+    const number = discordOnline == null ? "—" : discordOnline.toLocaleString(locale());
+    const active = discordOnline > 0;
     const online = t("Онлайн в Discord", "Online on Discord");
-    indicator.classList.toggle("is-online", available && count > 0);
+    indicator.classList.toggle("is-online", active);
     statusLabel.textContent = number + t(" онлайн", " online");
     indicator.title = online + " · " + number;
     indicator.setAttribute("aria-label", indicator.title + ". " + title);
     if (pop.hidden) return;
-    statusDetails.replaceChildren(element("strong", "club-pop-title", title));
-    if (live) {
-      const list = element("dl");
-      const add = (name, value, cls = "") => list.append(
-        element("div", cls, element("dt", "", name), element("dd", "", String(value)))
-      );
-      add(online, number, available && count > 0 ? "club-online is-online" : "club-online");
-      add(t("На смене", "Staff on duty"), live.staff);
-      add(t("Заказов в очереди", "Queued orders"), live.queue);
-      add(t("В работе", "In progress"), live.working);
-      add(t("Обычно ждут", "Typical wait"), live.waitMinutes == null
-        ? t("Пока нет данных", "No data yet")
-        : (live.waitMinutes < 1 ? "< 1" : "≈ " + Math.round(live.waitMinutes)) + t(" мин", " min"),
-        live.waitMinutes == null ? "club-no-wait" : "");
-      statusDetails.append(list);
-      if (live.waitMinutes != null) statusDetails.append(element("p", "club-dim",
-        t("От подтверждения оплаты до начала работы за последние 30 дней.", "From payment confirmation to starting work over the past 30 days.")));
-      statusDetails.append(element("p", "club-dim",
-        t("Очередь обновлена в ", "Queue updated at ") +
-        new Date(live.updatedAt).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })
-      ));
-    } else {
-      statusDetails.append(element("p", "club-dim", checking
-        ? t("Получаем данные из Discord…", "Checking Discord…")
-        : t("Сейчас данных нет. Уточни время в Discord.", "Status unavailable. Check with us in Discord.")));
-    }
+    statusDetails.replaceChildren(
+      element("strong", "club-pop-title", title),
+      element("dl", active ? "club-online is-online" : "club-online",
+        element("dt", "", online), element("dd", "", number))
+    );
   }
   function toggleStatus(open) {
     pop.hidden = !open;
@@ -142,18 +120,13 @@
     if (open) { renderStatus(); checkStatus(); }
   }
   async function checkStatus() {
-    if (document.hidden || checking || Date.now() - checkedAt < (live ? 55000 : 10000)) return;
+    if (document.hidden || checking || Date.now() - checkedAt < (discordOnline == null ? 10000 : 55000)) return;
     checking = true;
     checkedAt = Date.now();
-    renderStatus();
     try {
-      const data = await api("status");
-      const count = (n) => Number.isSafeInteger(n) && n >= 0;
-      live = [data.staff, data.queue, data.working].every(count) &&
-        Number.isFinite(data.updatedAt) && data.updatedAt > 0 &&
-        (data.waitMinutes === null || (Number.isFinite(data.waitMinutes) && data.waitMinutes >= 0))
-        ? data : null;
-    } catch { live = null; }
+      const count = (await api("status"))?.discordOnline;
+      discordOnline = Number.isSafeInteger(count) && count >= 0 ? count : null;
+    } catch { discordOnline = null; }
     finally { checking = false; renderStatus(); }
   }
   for (const event of ["pointerdown", "focusin"]) {
