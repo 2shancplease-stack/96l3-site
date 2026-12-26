@@ -199,11 +199,11 @@ paidBtn?.addEventListener("click", () => {
   resize();
   requestAnimationFrame(draw);
 })();
-// v8 currency selector (fixed display rates; checkout remains in seller's actual currency)
+// Display rates per USD on 2026-12-26 (NBU and Bank of Russia). Checkout uses the seller’s currency.
 const currencyRates = {
   USD: { rate: 1, symbol: "$", decimals: 2 },
-  UAH: { rate: 41.5, symbol: "₴", decimals: 0 },
-  RUB: { rate: 83, symbol: "₽", decimals: 0 },
+  UAH: { rate: 44.9557, symbol: "₴", decimals: 0 },
+  RUB: { rate: 81.9040, symbol: "₽", decimals: 0 },
 };
 // Some in-app browsers block storage. Links and manual controls still work.
 function readSiteSetting(key) {
