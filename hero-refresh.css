@@ -7,7 +7,8 @@
 #top > .hero .hero-title {
   font-size: clamp(54px, 7.7vw, 105px);
   font-weight: 855;
-  letter-spacing: -.057em;
+  letter-spacing: -.04em;
+  font-kerning: none;
   word-spacing: .035em;
   line-height: .96;
   color: #f5f8ff;
@@ -15,11 +16,38 @@
 #top > .hero .hero-title i {
   display: block;
   transform: none;
-  margin-left: -.032em;
+  margin-left: 0;
   padding: 0 .075em 0 0;
   line-height: 1.03;
   color: #94c8ff;
   background: none;
+}
+/* Inter 855. Match the ink edges of the three lines, including the final dot.
+   Keep the same baseline spacing and clear the old offsets in style.css. */
+@media (min-width: 761px) {
+  #top > .hero .hero-title > :is(span,i) {
+    display: block;
+    width: max-content;
+    position: static;
+    left: auto;
+    margin: 0;
+    white-space: nowrap;
+    line-height: 1;
+    transform-origin: left center;
+  }
+  #top > .hero .hero-title > span:first-child { transform: translateX(-.0298em) }
+  #top > .hero .hero-title > span:nth-child(2) {
+    letter-spacing: 0;
+    transform: translateX(-.0546em) scaleX(1.0646);
+  }
+  #top > .hero .hero-title > i { transform: translateX(-.05em) scaleX(.9749) }
+  #top > .hero .hero-title:lang(en) > span:first-child { transform: translateX(-.0233em) scaleX(1.0152) }
+  #top > .hero .hero-title:lang(en) > span:nth-child(2) { transform: translateX(-.0406em) scaleX(1.0952) }
+  #top > .hero .hero-title:lang(en) > i {
+    font-size: 1.344em;
+    letter-spacing: 0;
+    transform: translateX(-.0513em);
+  }
 }
 @supports (background-clip: text) {
   #top > .hero .hero-title i {
@@ -104,9 +132,14 @@
   #top > .hero .hero-title > span { display: inline }
   #top > .hero .hero-title i {
     margin-inline: auto;
-    padding: 0;
+    padding: 0 .04em 0 0;
     font-size: 1.74em;
     line-height: 1.02;
+  }
+  #top > .hero .hero-title:lang(ru) i {
+    font-size: 1.908em;
+    letter-spacing: -.04em;
+    padding-left: .055em;
   }
   #top > .hero p {
     margin: 14px auto 0;

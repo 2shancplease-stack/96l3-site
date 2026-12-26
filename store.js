@@ -59,26 +59,33 @@
       <small class="offer-tag">${o.code} −20%</small>
     </span>`;
   }
-  const picked = {};
+  const picked = {}, previous = {}, frontRight = {};
+  function rememberPlan(family, id) {
+    if (picked[family] === id) return;
+    if (picked[family]) {
+      previous[family] = picked[family];
+      frontRight[family] = !frontRight[family];
+    }
+    picked[family] = id;
+  }
   function syncLicenses() {
     for (const [family, options] of Object.entries(licenses)) {
-      picked[family] = options.find(id => ids.includes(id)) || options[0];
+      rememberPlan(family, options.find(id => ids.includes(id)) || options[0]);
     }
   }
   syncLicenses();
   function selectLicense(id) {
     const family = products[id].family;
     if (!family || picked[family] === id) return;
-    picked[family] = id;
+    rememberPlan(family, id);
     const tile = store.querySelector('[data-family="' + family + '"]');
     if (tile) {
       tile.outerHTML = licenseTile(family);
       window.licenseDecks?.sync();
     }
   }
-  function ticket(g, detail) {
+  function passFace(g, layer, right) {
     const term = en() ? g.labelEn : g.label;
-    const stamp = g.id === "permlife" ? "∞" : g.id === "permone" ? "1×" : g.id.slice(4) + "D";
     const name = g.name.toUpperCase();
     const mark = g.family === "perm" ? licenseMark(g.id) :
       `<svg class="dial" viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
@@ -87,36 +94,24 @@
          <path class="hour" d="M32 32l10 5" stroke-width="4.7"/>
          <path class="minute" d="M32 32V16" stroke-width="4.2"/>
        </svg>`;
-    return `<div class="license-deck" data-scene="${detail ? 'page' : 'shelf'}-${g.family}" data-variant="${g.id}" aria-hidden="true">
-      <div class="pass-orbit"><i></i><i></i></div>
-      <div class="pass-slot" data-side="left" data-layer="front">
-        <div class="license-pass pass-main">
-          <strong>96L3<i>.</i></strong><div class="license-symbol">${mark}</div>
-          <div class="license-caption"><small>${name}</small><b>${term}</b></div>
-          <div class="license-code"></div>
-        </div>
-      </div>
-      <div class="pass-slot" data-side="right" data-layer="back">
-        <div class="license-pass pass-foil">
-          <strong>96L3<i>.</i></strong>
-          <svg class="pass-chip" viewBox="0 0 50 38" aria-hidden="true"><rect x="1" y="1" width="48" height="36" rx="8" fill="currentColor"/><path d="M17 1v10l-5 5v6l5 5v10M33 1v10l5 5v6l-5 5v10M17 11h16M17 27h16M1 16h11m26 0h11M1 22h11m26 0h11" fill="none" stroke="#382a67" stroke-width="1.5"/></svg>
-          <div class="pass-stamp">${stamp}</div>
-          <div class="license-caption"><small>${name}</small><b>${term}</b></div>
-        </div>
+    return `<div class="pass-slot" data-side="${right ? 'right' : 'left'}" data-layer="${layer}" data-card="${g.id}">
+      <div class="license-pass">
+        <strong>96L3<i>.</i></strong><div class="license-symbol">${mark}</div>
+        <div class="license-caption"><small>${name}</small><b>${term}</b></div>
+        <div class="license-code"></div>
       </div>
     </div>`;
   }
-  function deckNav(g) {
-    const ids = licenses[g.family], index = ids.indexOf(g.id);
-    const dir = (step, label) => `<button type="button" data-turn="${step}" aria-label="${label}">
-      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8" aria-hidden="true">
-       <path d="M3 10h14m-6-6 6 6-6 6"/>
-      </svg></button>`;
-    return `<div class="license-nav" role="group" aria-label="${g.name} · ${t('Выбор тарифа','Select a plan')}">
-      ${dir(-1,t("Предыдущий тариф","Previous plan"))}
-      <output aria-live="polite">0${index+1} <i>/ 0${ids.length}</i></output>
-      ${dir(1,t("Следующий тариф","Next plan"))}
-      <button type="button" data-pause-deck aria-label="${t("Приостановить анимацию","Pause animation")}"><i></i></button>
+  function ticket(g, detail) {
+    const {family, id} = g;
+    const plans = licenses[family];
+    // Keep the previous plan on the rear card so either direction is a real swap.
+    const backId = previous[family] && previous[family] !== id
+      ? previous[family] : plans[(plans.indexOf(id) + 1) % plans.length];
+    return `<div class="license-deck" data-scene="${detail ? 'page' : 'shelf'}-${family}" data-variant="${id}" aria-hidden="true">
+      <div class="pass-orbit"><i></i><i></i></div>
+      ${passFace(g, "front", frontRight[family])}
+      ${passFace(products[backId], "back", !frontRight[family])}
     </div>`;
   }
   function licenseOptions(g, detail) {
@@ -145,7 +140,6 @@
         </a>
         <div class="license-illustration">
           <a class="license-art-link" href="#/pack/${g.id}" tabindex="-1" aria-hidden="true">${ticket(g,false)}</a>
-          ${deckNav(g)}
         </div>
       </div>
       ${promo ? '<small class="offer-tag">'+promo+' −20%</small>' : ""}
@@ -165,7 +159,7 @@
             "A lifetime license for repeated use with no renewal required.");
     const other = perm ? "temp" : "perm";
     return `<section class="product license-detail" data-family="${g.family}" style="--ink:${g.color}">
-     <div class="stage"><div class="artwell">${ticket(g,true)}</div>${deckNav(g)}</div>
+     <div class="stage"><div class="artwell">${ticket(g,true)}</div></div>
      <div class="details">
       <h1 tabindex="-1">${g.name}</h1>
       <p>${note}</p>
@@ -487,11 +481,10 @@
       packMotion.watch();
     }
     if (g) {
-      const arrow = sameFamily && document.activeElement?.dataset.turn;
       renderPage(g);
       if (!sameFamily) scrollTo({ top: 0, behavior: "instant" });
       if (e) {
-        const selector = arrow ? `[data-turn="${arrow}"]` : sameFamily ? '.license-options [aria-current="page"]' : "h1";
+        const selector = sameFamily ? '.license-options [aria-current="page"]' : "h1";
         page.querySelector(selector)?.focus({ preventScroll:true });
       }
       if (!sameFamily) packMotion.open(g, origin?.hash === location.hash ? origin.box : null, was);
@@ -713,21 +706,12 @@
       syncButtons();
       store.querySelector('[data-tab="' + category + '"]').focus({ preventScroll: true });
     }
-    if (d.turn) {
-      const owner = b.closest(".license-tile, .license-detail");
-      const options = [...owner.querySelectorAll(".license-options > *")];
-      const current = options.findIndex(item => item.matches('[aria-current="page"],[aria-pressed="true"]'));
-      options[(current + Number(d.turn) + options.length) % options.length].click();
-      return;
-    }
     if (d.option) {
       dismiss();
-      const arrow = document.activeElement?.dataset.turn;
       selectLicense(d.option);
       syncButtons();
       const option = store.querySelector('[data-option="'+d.option+'"]');
-      const target = arrow ? option.closest(".license-tile").querySelector(`[data-turn="${arrow}"]`) : option;
-      target.focus({preventScroll:true});
+      option.focus({preventScroll:true});
     }
     if (d.period) {
       dismiss();
