@@ -4,40 +4,45 @@
 }
 #top > .hero.visible { animation: none }
 #top > .hero .copy { min-width: 0 }
-/* A single column keeps all three line boxes on the same pixel edges.
-   Inter 855 has the same left bearing for Б, К and В. Only tracking varies. */
+/* One shared column also keeps the native text selection rectangular. */
 #top > .hero .hero-headline {
-  --title-width: 4.395em;
   display: grid;
   grid-template-columns: minmax(0,1fr);
-  width: var(--title-width);
-  margin-inline-start: -.051em;
-  font-size: clamp(54px, 7.7vw, 105px);
+  width: 4.395em;
+  margin-inline-start: -.026em;
+  font-size: clamp(54px, 8.35vw, 114px);
   font-weight: 855;
   font-kerning: none;
-  line-height: 1.06;
+  line-height: 1.04;
   text-align: left;
-  letter-spacing: -.008em;
+  letter-spacing: normal;
   word-spacing: normal;
   color: #f5f8ff;
   white-space: nowrap;
 }
-/* Keep each line's selection paint out of the neighbouring glyphs, especially Д. */
-.hero-headline > span { min-width: 0; overflow: clip }
-.hero-headline > span:empty { display: none }
-.hero-headline > span:nth-child(2) { letter-spacing: -.0244em }
+/* Inter 855 ink bounds in em, measured without kerning. Set each line in
+   its own type size to fill 4.35 parent em, preserving the glyph shapes.
+   The leading side bearing is the same on В, М and И (and Latin M). */
+.hero-headline > span {
+  --size-ratio: calc(4.35 / var(--ink-width));
+  min-width: 0;
+  overflow: clip;
+  font-size: calc(1em * var(--size-ratio));
+  text-indent: calc((.026 / var(--size-ratio) - var(--bearing, .05127)) * 1em);
+}
+.hero-headline > span:first-child { --ink-width: 4.36328; line-height: .96 }
+.hero-headline > span:nth-child(2) { --ink-width: 6.53223 }
 .hero-headline > span:last-child {
-  letter-spacing: -.004em;
-  word-spacing: -.013em;
+  --ink-width: calc(7.42871 + 11 * .012);
+  letter-spacing: .012em;
   color: #94c8ff;
 }
-#top > .hero .hero-headline:lang(en) {
-  --title-width: 4.88em;
-  letter-spacing: -.03em;
-}
+.hero-headline:lang(en) > span:first-child { --ink-width: 4.21582; --bearing: .03711 }
+.hero-headline:lang(en) > span:nth-child(2) { --ink-width: 5.37793 }
 .hero-headline:lang(en) > span:last-child {
-  letter-spacing: -.0178em;
-  word-spacing: normal;
+  --ink-width: 6.03272;
+  --bearing: .03711;
+  letter-spacing: normal;
 }
 @supports (background-clip: text) {
   .hero-headline > span:last-child {
@@ -102,7 +107,7 @@
 @media (min-width: 761px) and (max-height: 790px) {
   #top > .hero { padding-block: 35px }
   #top > .hero .rig { width: min(104%, max(420px, 78svh)) }
-  #top > .hero .hero-headline { font-size: clamp(54px, min(7.7vw, 12.5svh), 96px) }
+  #top > .hero .hero-headline { font-size: clamp(54px, min(8.35vw, 14svh), 110px) }
 }
 @media (max-width: 760px) {
   #top > .hero {
@@ -116,10 +121,7 @@
   #top > .hero .copy { width: 100% }
   #top > .hero .hero-headline {
     margin-inline: auto;
-    font-size: min(72px, 7.25svh, (100vw - 44px) / 4.5);
-  }
-  #top > .hero .hero-headline:lang(en) {
-    font-size: min(72px, 8.5svh, (100vw - 44px) / 5);
+    font-size: min(84px, 8.8svh, (100vw - 44px) / 4.5);
   }
   #top > .hero p {
     margin: 14px auto 0;
