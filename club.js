@@ -108,20 +108,26 @@
     statusDetails.replaceChildren(element("strong", "club-pop-title", title));
     if (live) {
       const list = element("dl");
-      const add = (name, value) => list.append(
-        element("div", "", element("dt", "", name), element("dd", "", String(value)))
+      const add = (name, value, cls = "") => list.append(
+        element("div", cls, element("dt", "", name), element("dd", "", String(value)))
       );
+      const count = live.discordOnline;
+      const available = Number.isSafeInteger(count) && count >= 0;
+      add(t("Онлайн в Discord", "Online on Discord"),
+        available ? count.toLocaleString(locale()) : "—",
+        available && count > 0 ? "club-online is-online" : "club-online");
       add(t("На смене", "Staff on duty"), live.staff);
       add(t("Заказов в очереди", "Queued orders"), live.queue);
       add(t("В работе", "In progress"), live.working);
       add(t("Обычно ждут", "Typical wait"), live.waitMinutes == null
         ? t("Пока нет данных", "No data yet")
-        : (live.waitMinutes < 1 ? "< 1" : "≈ " + Math.round(live.waitMinutes)) + t(" мин", " min"));
+        : (live.waitMinutes < 1 ? "< 1" : "≈ " + Math.round(live.waitMinutes)) + t(" мин", " min"),
+        live.waitMinutes == null ? "club-no-wait" : "");
       statusDetails.append(list);
       if (live.waitMinutes != null) statusDetails.append(element("p", "club-dim",
         t("От подтверждения оплаты до начала работы за последние 30 дней.", "From payment confirmation to starting work over the past 30 days.")));
       statusDetails.append(element("p", "club-dim",
-        t("Обновлено в ", "Updated at ") +
+        t("Очередь обновлена в ", "Queue updated at ") +
         new Date(live.updatedAt).toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" })
       ));
     } else {
