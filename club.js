@@ -100,10 +100,14 @@
   let live = null, checking = false, checkedAt = 0;
   function renderStatus() {
     const title = t("Статус магазина", "Store status");
-    const staffed = live?.staff > 0;
-    indicator.classList.toggle("on-duty", staffed);
-    statusLabel.textContent = staffed ? t("На смене", "On duty") : t("Статус", "Status");
-    indicator.setAttribute("aria-label", title + (live ? t(". На смене ", ". On duty ") + live.staff : ""));
+    const count = live?.discordOnline;
+    const available = Number.isSafeInteger(count) && count >= 0;
+    const number = available ? count.toLocaleString(locale()) : "—";
+    const online = t("Онлайн в Discord", "Online on Discord");
+    indicator.classList.toggle("is-online", available && count > 0);
+    statusLabel.textContent = number + t(" онлайн", " online");
+    indicator.title = online + " · " + number;
+    indicator.setAttribute("aria-label", indicator.title + ". " + title);
     if (pop.hidden) return;
     statusDetails.replaceChildren(element("strong", "club-pop-title", title));
     if (live) {
@@ -111,11 +115,7 @@
       const add = (name, value, cls = "") => list.append(
         element("div", cls, element("dt", "", name), element("dd", "", String(value)))
       );
-      const count = live.discordOnline;
-      const available = Number.isSafeInteger(count) && count >= 0;
-      add(t("Онлайн в Discord", "Online on Discord"),
-        available ? count.toLocaleString(locale()) : "—",
-        available && count > 0 ? "club-online is-online" : "club-online");
+      add(online, number, available && count > 0 ? "club-online is-online" : "club-online");
       add(t("На смене", "Staff on duty"), live.staff);
       add(t("Заказов в очереди", "Queued orders"), live.queue);
       add(t("В работе", "In progress"), live.working);

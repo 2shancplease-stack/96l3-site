@@ -26,8 +26,10 @@
   line-height: 1.25;
   font-size: 10px;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
   letter-spacing: 0;
   white-space: nowrap;
+  min-width: 77px;
 }
 .club-indicator::before {
   content: "";
@@ -36,8 +38,8 @@
   border-radius: 50%;
   background: #8493a9;
 }
-.club-indicator.on-duty { color: #7deac0; }
-.club-indicator.on-duty::before { background: #4bebb0; box-shadow: 0 0 9px #41eaae73; }
+.club-indicator.is-online { color: #7deac0; }
+.club-indicator.is-online::before { background: #4bebb0; box-shadow: 0 0 9px #41eaae73; }
 .club-indicator .club-icon { width: 11px; height: 11px; margin-left: -3px; }
 .club-indicator[aria-expanded=true] .club-icon { transform: rotate(180deg); }
 .club-indicator:hover { color: white; }
@@ -118,7 +120,14 @@
 }
 @media(max-width: 760px) {
   .club-trigger { width: 37px; height: 37px; border-radius: 12px; }
-  .club-indicator { gap: 4px; font-size: 10px; }
+  .club-indicator { gap: 4px; }
+}
+@media (max-width: 480px), (min-width: 980px) and (max-width: 1040px) {
+  .club-indicator { min-width: 64px; gap: 3px; }
+  .club-indicator .club-icon { display: none; }
+}
+@media (min-width: 980px) and (max-width: 1040px) {
+  #island.compact:has(.club-brand) .main-nav a { padding-inline: 7px; }
 }
 @media(max-width: 438px) {
   #island:has(.club-brand) { --compact-w: calc(100% - 32px); }
