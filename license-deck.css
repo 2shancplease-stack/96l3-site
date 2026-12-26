@@ -26,8 +26,8 @@
   --open-pose:translate3d(calc(36% * var(--side)),calc(8% * var(--side)),0) perspective(920px) rotateZ(calc(4deg * var(--side))) rotateY(calc(8deg * var(--side))) rotateX(3deg) scale(.64);
 }
 .pass-slot[data-side="right"] {--side:1}
-.pass-slot[data-layer="front"] {--rest-pose:var(--front-pose);transform:var(--rest-pose);z-index:2}
-.pass-slot[data-layer="back"] {--rest-pose:var(--rear-pose);transform:var(--rest-pose);z-index:1;opacity:.88}
+.pass-slot[data-layer="front"] {transform:var(--front-pose);z-index:2}
+.pass-slot[data-layer="back"] {transform:var(--rear-pose);z-index:1;opacity:.88}
 .pass-orbit {
   width:130%;aspect-ratio:1.94;position:absolute;
   border:1px solid rgb(var(--light)/.29);
@@ -91,11 +91,7 @@
 .license-caption b {display:block;margin-top:1.45cqw;font-size:6.7cqw;letter-spacing:-.04em}
 .license-code {position:absolute;bottom:15%;right:8%;height:8%;width:13%;background:repeating-linear-gradient(90deg,#fffa 0 .45cqw,transparent .45cqw .94cqw,#fffe .94cqw 1.7cqw,transparent 1.7cqw 2.4cqw)}
 
-/* A short automatic reveal shows both options without changing the selection. */
-@keyframes license-reveal {
-  0%,76%,100% {transform:var(--rest-pose)}
-  84%,92% {transform:var(--open-pose)}
-}
+/* Keep the shimmer attached to each card as it changes depth. */
 @keyframes license-float {
   0%,100% {transform:translateY(1.6%)}
   50% {transform:translateY(-1.6%)}
@@ -112,12 +108,10 @@
 @keyframes license-time {to {transform:rotate(360deg)}}
 @keyframes license-spark {from {opacity:.42} to {opacity:1;translate:0 6px}}
 @media(prefers-reduced-motion:no-preference) {
-  .license-deck.playing .pass-slot {animation:license-reveal 5.6s ease-in-out infinite}
-  [data-family="temp"] .license-deck.playing .pass-slot {animation-duration:6.7s}
   .license-deck.playing .license-pass {animation:license-float 4s ease-in-out infinite}
-  .license-deck.playing [data-layer="back"] .license-pass {animation-delay:-2s}
+  .license-deck.playing [data-side="right"] .license-pass {animation-delay:-2s}
   .license-deck.playing .license-pass::after {animation:license-sweep 5.2s ease-in-out -2.35s infinite}
-  .license-deck.playing [data-layer="back"] .license-pass::after {animation-delay:-.8s}
+  .license-deck.playing [data-side="right"] .license-pass::after {animation-delay:-.8s}
   .license-deck.playing .pass-orbit i {animation:license-spark 2.3s ease-in-out infinite alternate}
   .license-deck.playing .pass-orbit i+i {animation-delay:-1.6s}
   .license-deck.playing .license-symbol img {animation:license-flare 1.65s ease-in-out infinite;transform-origin:50% 87%}

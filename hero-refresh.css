@@ -4,53 +4,43 @@
 }
 #top > .hero.visible { animation: none }
 #top > .hero .copy { min-width: 0 }
-#top > .hero .hero-title {
+/* A single column keeps all three line boxes on the same pixel edges.
+   Inter 855 has the same left bearing for Б, К and В. Only tracking varies. */
+#top > .hero .hero-headline {
+  --title-width: 4.395em;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  width: var(--title-width);
+  margin-inline-start: -.051em;
   font-size: clamp(54px, 7.7vw, 105px);
   font-weight: 855;
-  letter-spacing: -.04em;
   font-kerning: none;
-  word-spacing: .035em;
-  line-height: .96;
+  line-height: 1;
+  text-align: left;
+  letter-spacing: -.008em;
+  word-spacing: normal;
   color: #f5f8ff;
+  white-space: nowrap;
+  overflow: clip;
 }
-#top > .hero .hero-title i {
-  display: block;
-  transform: none;
-  margin-left: 0;
-  padding: 0 .075em 0 0;
-  line-height: 1.03;
+.hero-headline > span { min-width: 0 }
+.hero-headline > span:empty { display: none }
+.hero-headline > span:nth-child(2) { letter-spacing: -.0244em }
+.hero-headline > span:last-child {
+  letter-spacing: -.004em;
+  word-spacing: -.013em;
   color: #94c8ff;
-  background: none;
 }
-/* Inter 855. Match the ink edges of the three lines, including the final dot.
-   Keep the same baseline spacing and clear the old offsets in style.css. */
-@media (min-width: 761px) {
-  #top > .hero .hero-title > :is(span,i) {
-    display: block;
-    width: max-content;
-    position: static;
-    left: auto;
-    margin: 0;
-    white-space: nowrap;
-    line-height: 1;
-    transform-origin: left center;
-  }
-  #top > .hero .hero-title > span:first-child { transform: translateX(-.0298em) }
-  #top > .hero .hero-title > span:nth-child(2) {
-    letter-spacing: 0;
-    transform: translateX(-.0546em) scaleX(1.0646);
-  }
-  #top > .hero .hero-title > i { transform: translateX(-.05em) scaleX(.9749) }
-  #top > .hero .hero-title:lang(en) > span:first-child { transform: translateX(-.0233em) scaleX(1.0152) }
-  #top > .hero .hero-title:lang(en) > span:nth-child(2) { transform: translateX(-.0406em) scaleX(1.0952) }
-  #top > .hero .hero-title:lang(en) > i {
-    font-size: 1.344em;
-    letter-spacing: 0;
-    transform: translateX(-.0513em);
-  }
+#top > .hero .hero-headline:lang(en) {
+  --title-width: 4.88em;
+  letter-spacing: -.03em;
+}
+.hero-headline:lang(en) > span:last-child {
+  letter-spacing: -.0178em;
+  word-spacing: normal;
 }
 @supports (background-clip: text) {
-  #top > .hero .hero-title i {
+  .hero-headline > span:last-child {
     background: linear-gradient(110deg, #b5ddff 3%, #75adff 88%);
     background-clip: text;
     color: transparent;
@@ -112,7 +102,7 @@
 @media (min-width: 761px) and (max-height: 790px) {
   #top > .hero { padding-block: 35px }
   #top > .hero .rig { width: min(104%, max(420px, 78svh)) }
-  #top > .hero .hero-title { font-size: clamp(54px, min(7.7vw, 12.5svh), 96px) }
+  #top > .hero .hero-headline { font-size: clamp(54px, min(7.7vw, 12.5svh), 96px) }
 }
 @media (max-width: 760px) {
   #top > .hero {
@@ -121,25 +111,15 @@
     padding-block: 6px calc(88px + var(--dock-safe, 14px));
   }
   #top > .hero .rig {
-    width: min(79vw, 350px, max(184px, 100svh - 534px));
+    width: min(79vw, 350px, max(184px, 92svh - 534px));
   }
   #top > .hero .copy { width: 100% }
-  /* Keep the first two phrases on one line, with room for the fallback font. */
-  #top > .hero .hero-title {
-    font-size: min(52px, (100vw - 44px) / 9.25);
-    line-height: 1.07;
-  }
-  #top > .hero .hero-title > span { display: inline }
-  #top > .hero .hero-title i {
+  #top > .hero .hero-headline {
     margin-inline: auto;
-    padding: 0 .04em 0 0;
-    font-size: 1.74em;
-    line-height: 1.02;
+    font-size: min(72px, 7.25svh, (100vw - 44px) / 4.5);
   }
-  #top > .hero .hero-title:lang(ru) i {
-    font-size: 1.908em;
-    letter-spacing: -.04em;
-    padding-left: .055em;
+  #top > .hero .hero-headline:lang(en) {
+    font-size: min(72px, 8.5svh, (100vw - 44px) / 5);
   }
   #top > .hero p {
     margin: 14px auto 0;
@@ -158,12 +138,11 @@
   #heroStats > div > span { font-size: clamp(10px, 2.85vw, 12px) }
 }
 @media (max-width: 760px) and (max-height: 740px) {
-  #top > .hero .hero-title { font-size: min(35px, (100vw - 44px) / 9.25) }
   #top > .hero p { margin-top: 10px; font-size: 13.5px }
   #top > .hero .actions { margin-top: 14px }
   #top > .hero .stats { margin-top: 15px; padding-top: 13px }
 }
 @media (forced-colors: active) {
-  #top > .hero .hero-title i { color: CanvasText; background: none }
+  .hero-headline > span:last-child { color: CanvasText; background: none }
   #top > .hero .catalog-link { border: 1px solid LinkText }
 }
