@@ -32,6 +32,7 @@
     copy: "M9 9h12v12H9z M15 5V3H3v12h2",
     back: "M4 10h10a6 6 0 0 1 0 12h-2 M9 5l-5 5 5 5",
     gem: "M2 9l5-6h10l5 6-10 12L2 9Zm0 0h20M12 3 8 9l4 12 4-12-4-6",
+    gift: "M3 8h18v4H3z M5 12v9h14v-9 M12 8v13 M12 8C12 2 5 1 5 5c0 3 4 3 7 3s7 0 7-3c0-4-7-3-7 3Z",
   };
   function icon(key) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -296,19 +297,23 @@
   }
   const usd = (cents) => "$" + (cents / 100).toFixed(2);
   function clubCard(club) {
-    const {spent,level,levels,percent} = club;
+    const {spent,level,levels,percent,grantedLevel} = club;
     const current = levels.find(item => item.name === level);
-    const next = levels.find(item => item.threshold > spent);
+    const gifted = current && current.name === grantedLevel && spent < current.threshold;
+    // A grant raises the tier, but only real orders contribute to the next threshold.
+    const next = levels.find(item => item.threshold > Math.max(spent, current?.threshold ?? 0));
     const card = element("section", "club-pass");
     card.dataset.tier = current?.name || "Member";
     card.setAttribute("aria-label", "96L3 CLUB");
     const mark = element("div", "club-pass-brand", "96L3", element("span", "", "."), element("small", "", "CLUB"));
     const crest = element("div", "club-crest", icon("gem"));
     const rate = element("div", "club-rate", percent ? "−" + percent + "%" : "0%");
-    const identity = element("div", "club-line", element("h3", "", level || t("Участник", "Member")), rate);
+    const title = element("h3", gifted ? "club-gift-tier" : "", level || t("Участник", "Member"));
+    if (gifted) title.append(element("span", "club-gift", icon("gift"), t("В подарок", "Gifted")));
+    const identity = element("div", "club-line", title, rate);
     const bar = element("progress", "club-progress");
     bar.max = next ? next.threshold : spent || 1;
-    bar.value = spent;
+    bar.value = next ? spent : bar.max;
     bar.setAttribute("aria-label", next ? t("Прогресс до ", "Progress to ") + next.name : t("Максимальный уровень", "Highest tier"));
     const remaining = next ? t("До " + next.name + " ещё ", "To " + next.name + " · ") + usd(next.threshold - spent)
       : t("Высший уровень", "Highest tier");
@@ -327,6 +332,8 @@
     details.append(element("summary", "", t("Уровни и скидки", "Tiers and discounts")), list,
       element("p", "", t("Считаем подтверждённые заказы в Discord после скидок. При переходе на новый уровень бот меняет роль на сервере.",
         "Confirmed Discord orders count after discounts. The bot updates your server role when your tier changes.")),
+      ...(gifted ? [element("p", "", t("Подаренный уровень даёт скидку сразу. Сумма покупок остаётся прежней.",
+        "Your gifted tier unlocks its discount immediately. Your spending total stays the same."))] : []),
       element("p", "", t("При оформлении в Discord бот выбирает наибольшую скидку из доступных. Скидки не складываются. Если в счёте другая сумма, уточни её у сотрудника до оплаты.",
         "The best available discount applies at Discord checkout. Discounts don’t stack. If the invoice differs, check with staff before paying.")));
     return element("div", "club-loyalty", card, details);

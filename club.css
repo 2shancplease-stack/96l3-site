@@ -353,6 +353,29 @@ html:has(#clubAccount[open]) { overflow: hidden; }
 .club-pass .club-line:nth-child(2) { margin-top: 15px; flex-wrap: wrap; }
 .club-pass h3,.club-rate { font-size: clamp(24px,6.6vw,32px); line-height: 1.16; font-weight: 600; letter-spacing: -.04em; }
 .club-rate { color: var(--spark); }
+.club-gift-tier {
+  display: flex;
+  align-items: center;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.club-gift {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border: 1px solid #ffffff24;
+  border-radius: 8px;
+  color: var(--spark);
+  background: #070e1f4d;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.club-gift .club-icon { width: 14px; height: 14px; }
 .club-progress {
   display: block;
   width: 100%;
