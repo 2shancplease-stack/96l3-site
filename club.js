@@ -1,4 +1,4 @@
-// The public counter is anonymous. Personal data is fetched only while the dialog is open.
+// The public counter is anonymous. Order history is fetched only inside the account dialog.
 (() => {
   const island = document.getElementById("island");
   const logo = island?.querySelector(".logo");
@@ -31,6 +31,7 @@
     refresh: "M20 4v6h-6 M20 10a8.3 8.3 0 1 0-.8 6",
     copy: "M9 9h12v12H9z M15 5V3H3v12h2",
     back: "M4 10h10a6 6 0 0 1 0 12h-2 M9 5l-5 5 5 5",
+    gem: "M2 9l5-6h10l5 6-10 12L2 9Zm0 0h20M12 3 8 9l4 12 4-12-4-6",
   };
   function icon(key) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -173,6 +174,40 @@
     content.scrollTop = 0;
     return ++generation;
   }
+  // Keep the cart drawer underneath the login dialog. The cart command and
+  // the login code are distinct, and neither is written to client storage.
+  let cartLogin = null;
+  const notifyAuth = (signedIn) => window.dispatchEvent(new CustomEvent("96l3:club-change", { detail: { signedIn } }));
+  const signedOut = () => Object.assign(new Error("Login required"), { status: 401 });
+  function loginForCart() {
+    if (cartLogin || dialog.open || !document.getElementById("cartPanel")?.open)
+      return Promise.reject(signedOut());
+    toggleStatus(false);
+    dialog.showModal();
+    return new Promise((resolve, reject) => {
+      cartLogin = { resolve, reject };
+      signIn();
+    });
+  }
+  window.ClubCart = Object.freeze({
+    async benefit() {
+      try { return await api("benefit"); }
+      catch (error) {
+        if (error.status === 401) return null;
+        throw error;
+      }
+    },
+    async issue({ ids, promo }) {
+      const payload = { ids: [...ids], promo: promo || "" };
+      try { return await api("cart", payload); }
+      catch (error) {
+        if (error.status !== 401) throw error;
+        await loginForCart();
+        if (!document.getElementById("cartPanel")?.open) throw signedOut();
+        return api("cart", payload);
+      }
+    },
+  });
   function copyCode(code) {
     const text = element("code", "", code);
     const copy = button("club-copy", text, async () => {
@@ -199,7 +234,11 @@
     badge.src = "assets/discord.svg";
     badge.alt = "";
     art.append(badge, element("h3", "", t("Вход через Discord", "Sign in with Discord")),
-      element("p", "", t("Твои заказы, скидки и бонусы в одном месте.", "Your orders, discounts and perks in one place.")));
+      element("p", "", cartLogin
+        ? t("Войди с того же аккаунта, где откроешь корзину. После входа вернём тебя к заказу.",
+            "Sign in with the Discord account you’ll use for this cart. You’ll return to checkout automatically.")
+        : t("96L3 CLUB · Скидка от 3% за $10 покупок до 15% за $200. Здесь же твои заказы и бонусы.",
+            "96L3 CLUB · Earn 3% off at $10 spent and up to 15% at $200. View orders and perks here.")));
     const command = copyCode("/кабинет");
     const steps = element("div", "club-steps",
       element("p", "", t("На сервере 96L3 введи команду ", "In the 96L3 server, run "), command),
@@ -235,7 +274,14 @@
       submit.textContent = t("Проверяем код…", "Checking code…");
       try {
         await api("login", { code });
-        if (active(id)) loadAccount();
+        if (!active(id)) return;
+        notifyAuth(true);
+        if (cartLogin) {
+          const waiting = cartLogin;
+          cartLogin = null;
+          dialog.close();
+          waiting.resolve();
+        } else loadAccount();
       } catch (e) {
         if (!active(id)) return;
         input.readOnly = submit.disabled = false;
@@ -249,6 +295,42 @@
     });
   }
   const usd = (cents) => "$" + (cents / 100).toFixed(2);
+  function clubCard(club) {
+    const {spent,level,levels,percent} = club;
+    const current = levels.find(item => item.name === level);
+    const next = levels.find(item => item.threshold > spent);
+    const card = element("section", "club-pass");
+    card.dataset.tier = current?.name || "Member";
+    card.setAttribute("aria-label", "96L3 CLUB");
+    const mark = element("div", "club-pass-brand", "96L3", element("span", "", "."), element("small", "", "CLUB"));
+    const crest = element("div", "club-crest", icon("gem"));
+    const rate = element("div", "club-rate", percent ? "−" + percent + "%" : "0%");
+    const identity = element("div", "club-line", element("h3", "", level || t("Участник", "Member")), rate);
+    const bar = element("progress", "club-progress");
+    bar.max = next ? next.threshold : spent || 1;
+    bar.value = spent;
+    bar.setAttribute("aria-label", next ? t("Прогресс до ", "Progress to ") + next.name : t("Максимальный уровень", "Highest tier"));
+    const remaining = next ? t("До " + next.name + " ещё ", "To " + next.name + " · ") + usd(next.threshold - spent)
+      : t("Высший уровень", "Highest tier");
+    const info = element("div", "club-line club-pass-info",
+      element("span", "", t("Покупки · ", "Spent · ") + usd(spent)), element("span", "", remaining));
+    card.append(element("div", "club-line", mark, crest), identity, bar, info);
+    if (percent > (current?.percent || 0))
+      card.append(element("p", "club-personal", t("Действует более высокая персональная скидка.", "Your higher personal rate applies.")));
+    const details = element("details", "club-rules");
+    const list = element("ul");
+    for (const tier of levels) {
+      list.append(element("li", tier.name === level ? "selected" : "",
+        element("span", "", tier.name), element("span", "", t("от ", "from ") + usd(tier.threshold)),
+        element("b", "", "−" + tier.percent + "%")));
+    }
+    details.append(element("summary", "", t("Уровни и скидки", "Tiers and discounts")), list,
+      element("p", "", t("Считаем подтверждённые заказы в Discord после скидок. При переходе на новый уровень бот меняет роль на сервере.",
+        "Confirmed Discord orders count after discounts. The bot updates your server role when your tier changes.")),
+      element("p", "", t("При оформлении в Discord бот выбирает наибольшую скидку из доступных. Скидки не складываются. Если в счёте другая сумма, уточни её у сотрудника до оплаты.",
+        "The best available discount applies at Discord checkout. Discounts don’t stack. If the invoice differs, check with staff before paying.")));
+    return element("div", "club-loyalty", card, details);
+  }
   const complete = (order) => ["done", "reviewed"].includes(order.state);
   function repeatOrder(order, region, id) {
     const repeat = region.previousElementSibling;
@@ -328,6 +410,7 @@
       const request = view(note(t("Выходим…", "Signing out…")));
       try {
         await api("logout", {});
+        notifyAuth(false);
         if (active(request)) signIn();
       } catch (e) {
         if (!active(request)) return;
@@ -345,13 +428,17 @@
     );
     const refresh = button("club-link", t("Обновить", "Refresh"), loadAccount);
     refresh.prepend(icon("refresh"));
+    if (Array.isArray(data.club?.levels) && data.club.levels.length && Number.isSafeInteger(data.club.spent)) {
+      summary.classList.add("with-pass");
+      summary.insertBefore(clubCard(data.club),summary.lastElementChild);
+    }
     const id = view(summary);
     if (benefits?.promo || benefits?.bonus) {
       const extras = element("div", "club-benefits");
       if (benefits.promo) extras.append(element("div", "club-line",
         element("b", "", t("Скидка в Discord", "Discord discount") + (benefits.percent ? " −" + benefits.percent + "%" : "")),
         copyCode(benefits.promo)));
-      if (benefits.promo) extras.append(element("p", "", t("Введи код при заказе в Discord. Перед оплатой подтверди сумму со специалистом.", "Enter this code when ordering in Discord. Confirm the total with staff before paying.")));
+      if (benefits.promo) extras.append(element("p", "", t("Бот учитывает твою скидку автоматически. Перед оплатой проверь сумму в счёте.", "The bot applies your discount automatically. Check the invoice total before paying.")));
       if (benefits.bonus) {
         const bonus = element("p");
         bonus.textContent = benefits.bonus;
@@ -403,6 +490,10 @@
   dialog.addEventListener("click", (e) => { if (backdrop && e.target === dialog) dialog.close(); });
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
+    if (cartLogin) {
+      cartLogin.reject(signedOut());
+      cartLogin = null;
+    }
     view();
     if (location.hash === "#account") history.replaceState(history.state, "", location.pathname + location.search);
   });

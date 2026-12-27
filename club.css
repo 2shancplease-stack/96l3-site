@@ -292,6 +292,96 @@ html:has(#clubAccount[open]) { overflow: hidden; }
 }
 .club-stats { color: #bed6f9; font-size: 12px; margin-top: 19px; }
 .club-stats strong { display: block; font-size: 23px; color: white; letter-spacing: -.04em; font-weight: 790; }
+.club-summary.with-pass {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.club-summary.with-pass::before { display: none; }
+.club-summary.with-pass > .club-line > h3 { font-size: 18px; font-weight: 550; }
+.club-summary.with-pass .club-stats { margin-top: 13px; padding-inline: 3px; color: #b6c4d7; }
+.club-summary.with-pass .club-stats strong { margin-top: 2px; font-size: 18px; font-weight: 550; }
+.club-loyalty { margin-top: 12px; }
+.club-pass {
+  --spark: #adc9ff;
+  --metal: #345381;
+  --base-tone: #132846;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  padding: clamp(16px,4.7vw,22px);
+  border-radius: 19px;
+  border: 1px solid #d5e8ff40;
+  background: radial-gradient(ellipse at 115% -15%,var(--metal),transparent 72%),
+    linear-gradient(118deg,var(--base-tone),#101622 86%);
+  box-shadow: inset 0 1px #ffffff28,inset 0 -3px 8px #0001;
+  font-variant-numeric: tabular-nums;
+}
+.club-pass[data-tier=Bronze] { --spark:#ffc59a; --metal:#a25d3c; --base-tone:#402523; }
+.club-pass[data-tier=Silver] { --spark:#e1ebff; --metal:#6c829c; --base-tone:#253349; }
+.club-pass[data-tier=Gold] { --spark:#ffda8b; --metal:#a5792c; --base-tone:#453017; }
+.club-pass[data-tier=Platinum] { --spark:#8bffe3; --metal:#187f78; --base-tone:#163637; }
+.club-pass[data-tier=Diamond] { --spark:#8be3ff; --metal:#3558c4; --base-tone:#103758; }
+.club-pass::before,.club-pass::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  content: "";
+}
+.club-pass::before {
+  background: repeating-radial-gradient(ellipse 75% 175% at 101% 132%,transparent 0 10px,#ebf7ff26 11px,transparent 12px);
+  mask-image: linear-gradient(100deg, transparent 12%,#000);
+}
+.club-pass::after { background: linear-gradient(119deg,#ffffff1a,transparent 21% 47%,#fff1 56%,transparent 67%); }
+.club-pass-brand { display: flex; align-items: baseline; font-size: 21px; font-weight: 840; letter-spacing: -.072em; }
+.club-pass-brand span { color: #ff5674; }
+.club-pass-brand small { font-size: 10px; font-weight: 550; margin-left: 10px; letter-spacing: .2em; }
+.club-crest {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 11px;
+  color: var(--spark);
+  background: linear-gradient(135deg,#ffffff24,#050d1c48);
+  border: 1px solid #ffffff44;
+}
+.club-crest .club-icon { width: 22px; height: 22px; stroke-width: 1.45; }
+.club-pass .club-line:nth-child(2) { margin-top: 15px; flex-wrap: wrap; }
+.club-pass h3,.club-rate { font-size: clamp(24px,6.6vw,32px); line-height: 1.16; font-weight: 600; letter-spacing: -.04em; }
+.club-rate { color: var(--spark); }
+.club-progress {
+  display: block;
+  width: 100%;
+  margin: 15px 0 8px;
+  height: 5px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+  background: #d3e2ff30;
+  color: var(--spark);
+}
+.club-progress::-webkit-progress-bar { background: transparent; }
+.club-progress::-webkit-progress-value { background: var(--spark); border-radius: 8px; }
+.club-progress::-moz-progress-bar { background: var(--spark); border-radius: 8px; }
+.club-pass-info { font-size: 12px; color: #f1f5ff; flex-wrap: wrap; gap: 3px 6px; }
+.club-personal { font-size: 12px; margin-top: 8px; color: var(--spark); }
+.club-rules { padding: 0 3px; }
+.club-rules summary { color: #b6d6ff; font-size: 13px; font-weight: 500; padding: 12px 0; letter-spacing: 0; }
+.club-rules summary::after { content: "+"; font-size: 17px; line-height: 1; }
+.club-rules[open] summary::after { content: "−"; }
+.club-rules ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.club-rules li { display: grid; grid-template-columns: 1fr 1fr auto; gap: 7px; color: #c9d6eb; font-size: 13px; padding: 5px 8px; }
+.club-rules li.selected { background: #7ab8ff1c; border-radius: 7px; color: #a4d5ff; }
+.club-rules p { margin: 0; padding: 0 0 11px; color: #b8c5d6; font-size: 12.5px; line-height: 1.55; }
+@media(max-width: 354px) {
+  .club-pass-info { font-size: 11px; }
+  .club-pass h3,.club-rate { font-size: 22px; }
+}
 .club-benefits, .club-orders, .club-order, .club-confirm { display: grid; gap: 9px; }
 .club-benefits, .club-order {
   padding: 16px;

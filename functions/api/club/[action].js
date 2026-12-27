@@ -1,7 +1,7 @@
 // Strict same-origin facade. Only the opaque club cookie reaches the bot.
 // Never forward storefront cookies, visitor headers, query strings or URLs.
 const target = "https://bot96-production.up.railway.app/club/";
-const methods = { status:"GET", me:"GET", login:"POST", repeat:"POST", logout:"POST" };
+const methods = { status:"GET", me:"GET", login:"POST", repeat:"POST", logout:"POST", cart:"POST", benefit:"GET" };
 const noStore = { "Cache-Control":"private, no-store", "Content-Type":"application/json; charset=utf-8",
   "Referrer-Policy":"no-referrer", "X-Content-Type-Options":"nosniff" };
 const error = (status) => new Response('{"error":"unavailable"}',{status,headers:noStore});
@@ -21,7 +21,7 @@ export async function onRequest({request, params}) {
   if (name !== "status") {
     const session = request.headers.get("Cookie")?.match(/(?:^|;\s*)(__Host-96l3club=[a-zA-Z0-9_-]{43})(?:;|$)/);
     if (session) headers.Cookie = session[1];
-    else if (name === "me" || name === "repeat") return error(401);
+    else if (name !== "login" && name !== "logout") return error(401);
   }
   if (post) {
     if (!/^application\/json(?:;|$)/i.test(request.headers.get("Content-Type") || "") ||

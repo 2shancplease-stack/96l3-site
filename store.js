@@ -32,6 +32,7 @@
     );
   }
   function save(light = false) {
+    resetTransfer();
     saveSiteSetting(storage, JSON.stringify({ ids, promo }));
     if (light) syncButtons();
     else refresh();
@@ -610,8 +611,13 @@
     if (!cart.open) cart.showModal();
     document.body.classList.add("bag-open");
     cart.scrollTop = 0;
+    checkBenefit();
   }
   cart.addEventListener("close", () => {
+    ++benefitRequest;
+    member = undefined;
+    resetTransfer();
+    $("#cartHandoff")?.replaceChildren();
     pendingTier = null;
     mode = "cart";
     document.body.classList.remove("bag-open");
@@ -653,6 +659,137 @@
       ? `<button class="deal" data-clear>WINTER &nbsp; −20% <span>${t("Убрать", "Remove")} ×</span></button>`
       : `<form id="coupon"><input autocomplete="off" name="code" maxlength="24" placeholder="${t("Промокод", "Promo code")}" aria-label="${t("Промокод", "Promo code")}" required><button class="outline">${t("Применить", "Apply")}</button></form><div id="codeError" role="status"></div>`;
   }
+  // A transfer is tied to this drawer, its cart contents and the signed-in buyer.
+  // Never save one-time commands in browser storage, URLs or the normal payment form.
+  let member, transfer, expiryTimer, benefitRequest = 0;
+  const discordUSD = (cents) => "$" + (cents / 100).toFixed(2);
+  const percentOK = (n) => Number.isInteger(n) && n >= 0 && n < 100;
+  const discordRate = () => Math.max(member?.percent || 0, promo ? 20 : 0);
+  function discordTotal(rate) {
+    // Match the bot's per-item rounding. The server independently prices every item.
+    return ids.reduce((sum, id) => sum + Math.round(products[id].price * (100 - rate) / 100), 0);
+  }
+  function resetTransfer() {
+    clearTimeout(expiryTimer);
+    transfer = null;
+  }
+  function transferHint() {
+    if (member === null) return t("Войди через кабинет, чтобы получить код корзины.", "Sign in to get a one-time cart code.");
+    const rate = discordRate();
+    if (!rate) return t("Перенеси корзину одним кодом. Подтверди заказ в Discord.", "Get a one-time code and confirm your order in Discord.");
+    const label = promo && rate === 20 ? "WINTER" : "96L3 CLUB";
+    return `<span>${label} −${rate}%</span> · ${t("В Discord", "Discord total")} <b>${discordUSD(discordTotal(rate))}</b>` +
+      (promo && member?.percent ? t(" · Скидки не суммируются.", " · Discounts don’t stack.") : "");
+  }
+  function transferMessage(status) {
+    if (status === 401) return t("Для переноса корзины войди в кабинет.", "Sign in to transfer your cart.");
+    if (status === 409) return t("Проверь состав корзины и промокод. Тариф или скидка недоступны в Discord.", "Check your items and promo code. A plan or discount is unavailable in Discord.");
+    if (status === 429) return t("Слишком много попыток. Попробуй через минуту.", "Too many attempts. Try again in a minute.");
+    if (status === "expired") return t("Срок действия кода истёк. Получи новый.", "This code expired. Get a new one.");
+    return t("Не удалось получить код. Попробуй ещё раз или напиши нам в Discord.", "Couldn’t get a code. Try again or contact us on Discord.");
+  }
+  function transferMarkup() {
+    if (ids.includes("permlife")) {
+      const notice = t("Бессрочная лицензия Perm доступна только на сайте.", "The lifetime Perm license is only available on the website.");
+      const edit = t("Убери её из корзины, чтобы перенести остальные товары в Discord.", "Remove it to transfer the remaining items to Discord.");
+      return `<p>${notice}${ids.length > 1 ? " " + edit : ""}</p>`;
+    }
+    if (transfer?.code) {
+      const { code, total, expiresAt, percent } = transfer;
+      const until = new Date(expiresAt).toLocaleTimeString(en() ? "en-GB" : "ru-RU", { hour:"2-digit", minute:"2-digit" });
+      return `<div class="handoff-ready">
+        <div class="handoff-total"><span>${t("Итого в Discord", "Discord total")}${percent ? " · −" + percent + "%" : ""}</span><b>${discordUSD(total)}</b></div>
+        ${total !== discordTotal(percent) ? `<p class="handoff-alert">${t("Цена в Discord отличается от цены сайта. Проверь состав и сумму у бота.", "The Discord price differs from the website price. Check the items and total with the bot.")}</p>` : ""}
+        <p>${t("Одноразовый код действует до", "The one-time code expires at")} ${until}. ${t("Вставь команду на сервере 96L3 и подтверди заказ.", "Paste the command in the 96L3 server and confirm your order.")}</p>
+        <button type="button" class="handoff-command" data-cart-command><code>/корзина код:${code}</code>
+          <span>${t("Скопировать команду", "Copy command")}</span></button>
+        <a class="handoff-btn" href="${invite}" target="_blank" rel="noopener"><img src="assets/discord.svg" alt="" width="18" height="18">${t("Открыть Discord", "Open Discord")} ↗</a>
+        <p>${t("Если команда не распозналась, выбери /корзина и вставь только код.", "If the command isn’t recognized, choose /корзина and paste just the code.")}${percent ? t(" До оплаты согласуй сумму со специалистом.", " Confirm the total with staff before paying.") : ""}</p>
+      </div>`;
+    }
+    const waiting = transfer?.pending;
+    return `<button type="button" class="handoff-btn" data-cart-transfer ${waiting ? "disabled" : ""}>
+      <img src="assets/discord.svg" alt="" width="18" height="18">${waiting ? t("Получаем код…", "Getting a code…") : t("Продолжить в Discord", "Continue in Discord")}</button>
+      ${transfer?.error ? `<p class="handoff-alert">${transferMessage(transfer.error)}</p>` : `<p data-cart-hint>${transferHint()}</p>`}`;
+  }
+  const transferBlock = () => `<div id="cartHandoff" aria-live="polite">${transferMarkup()}</div>`;
+  function updateTransfer(focus = false) {
+    const box = $("#cartHandoff");
+    if (!cart.open || !box) return;
+    box.innerHTML = transferMarkup();
+    if (focus) box.querySelector("button")?.focus({ preventScroll: true });
+  }
+  async function checkBenefit() {
+    if (!cart.open || !ids.length || !window.ClubCart) return;
+    const request = ++benefitRequest;
+    let data;
+    try { data = await window.ClubCart.benefit(); } catch { data = undefined; }
+    if (!cart.open || request !== benefitRequest) return;
+    member = percentOK(data?.percent) ? data : data === null ? null : undefined;
+    const hint = $("#cartHandoff [data-cart-hint]");
+    if (hint) hint.innerHTML = transferHint();
+  }
+  function expireTransfer() {
+    if (!transfer?.code || Date.now() < transfer.expiresAt) return;
+    resetTransfer();
+    transfer = { error: "expired" };
+    updateTransfer();
+  }
+  async function issueTransfer() {
+    if (!cart.open || transfer?.pending || transfer?.code || ids.includes("permlife") || !window.SHOP.valid(ids)) return;
+    const request = { pending: true };
+    transfer = request;
+    updateTransfer();
+    try {
+      const data = await window.ClubCart.issue({ ids: [...ids], promo });
+      if (!cart.open || request !== transfer) return;
+      if (typeof data?.code !== "string" || !/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(data.code) ||
+        !Number.isSafeInteger(data.total) || data.total <= 0 || !percentOK(data.percent) ||
+        !Number.isSafeInteger(data.expiresAt) || data.expiresAt <= Date.now()) throw Error();
+      transfer = data;
+      expiryTimer = setTimeout(expireTransfer, data.expiresAt - Date.now() + 50);
+    } catch (e) {
+      if (!cart.open || request !== transfer) return;
+      transfer = { error: e?.status || "offline" };
+    }
+    updateTransfer(true);
+    $("#cartHandoff")?.scrollIntoView({ block: "nearest" });
+  }
+  async function copyTransfer(button) {
+    expireTransfer();
+    if (!transfer?.code) return;
+    const command = button.querySelector("code");
+    const result = button.querySelector("span");
+    try {
+      await navigator.clipboard.writeText(command.textContent);
+      result.textContent = t("Скопировано ✓", "Copied ✓");
+    } catch {
+      if (!button.isConnected) return;
+      const range = document.createRange();
+      range.selectNodeContents(command);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      result.textContent = t("Скопируй выделенный текст", "Copy the selected text");
+    }
+  }
+  window.addEventListener("96l3:club-change", (e) => {
+    member = undefined;
+    if (!e.detail?.signedIn) {
+      ++benefitRequest;
+      resetTransfer();
+      updateTransfer();
+    } else checkBenefit();
+  });
+  document.addEventListener("DOMContentLoaded", checkBenefit);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) expireTransfer(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) checkBenefit(); });
+  window.addEventListener("pagehide", () => {
+    ++benefitRequest;
+    member = undefined;
+    resetTransfer();
+    updateTransfer();
+  });
   function drawCart() {
     if (pcItems().length > 1 || (pendingTier && mode === "change")) {
       $("#cartBody").innerHTML = tierChoice();
@@ -668,7 +805,7 @@
      : mode === "pay"
        ? checkout()
        : `<div class="basket">${rows()}</div>${suggestTier()}${coupon()}${totals()}
- <button class="hot wide" data-pay>${t("Оформить заказ", "Checkout")} →</button><button class="soft" data-close>${t("Продолжить покупки", "Keep shopping")}</button>`
+ <button class="hot wide" data-pay>${t("Оформить заказ", "Checkout")} →</button>${transferBlock()}<button class="soft" data-close>${t("Продолжить покупки", "Keep shopping")}</button>`
  }`;
   }
   document.addEventListener("submit", (e) => {
@@ -686,6 +823,8 @@
     if (!b) return;
     const d = b.dataset;
     if (b.id === "bag" || "viewCart" in d) openCart();
+    if ("cartTransfer" in d) return void issueTransfer();
+    if ("cartCommand" in d) return void copyTransfer(b);
     if ("closeNotice" in d) dismiss();
     if (d.plan && $("#buyModal").classList.contains("open")) syncDirect();
     if (
@@ -747,6 +886,7 @@
   window.addEventListener("hashchange", navigate);
   window.addEventListener("storage", (e) => {
     if (e.key !== storage && e.key !== null) return;
+    resetTransfer();
     dismiss();
     pendingTier = null;
     mode = "cart";
@@ -800,6 +940,7 @@
       )
       .join("");
     return `<button class="soft" data-edit>← ${t("Изменить корзину", "Edit cart")}</button>
+    ${transferBlock()}${ids.includes("permlife") ? "" : `<div class="handoff-alt">${t("Или оплати на сайте", "Or pay on the website")}</div>`}
     ${advice(promo)}${items}${totals()}
     <div class="info-box">${t("После оплаты открой тикет в Discord и приложи чек или номер покупки. Для оптимизации выбери BUY OPTI.", "After payment, open a Discord ticket and attach your receipt or invoice number. For PC tuning, choose BUY OPTI.")}</div>
     <button class="outline" data-copy>${t("Скопировать состав заказа", "Copy order details")}</button><br>${discord()}
