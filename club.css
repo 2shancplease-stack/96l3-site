@@ -9,40 +9,6 @@
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-#island .club-brand {
-  position: relative;
-  flex: none;
-  display: grid;
-  justify-items: start;
-  align-content: center;
-}
-#island .club-brand .logo { min-height: 0; margin: 0; }
-.club-indicator {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  color: #b8c5d9;
-  min-height: 24px;
-  line-height: 1.25;
-  font-size: 10px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-  white-space: nowrap;
-  min-width: 77px;
-}
-.club-indicator::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #8493a9;
-}
-.club-indicator.is-online { color: #7deac0; }
-.club-indicator.is-online::before { background: #4bebb0; box-shadow: 0 0 9px #41eaae73; }
-.club-indicator .club-icon { width: 11px; height: 11px; margin-left: -3px; }
-.club-indicator[aria-expanded=true] .club-icon { transform: rotate(180deg); }
-.club-indicator:hover { color: white; }
 .club-trigger {
   display: grid;
   place-items: center;
@@ -57,98 +23,16 @@
 }
 .club-trigger .club-icon { width: 20px; height: 20px; }
 .club-trigger:hover, .club-trigger:focus-visible { background: #293c55; border-color: #9fc6fe66; }
-.club-pop {
-  position: absolute;
-  left: -9px;
-  top: calc(50% + var(--expanded-h) / 2 + 9px);
-  z-index: 4;
-  width: min(260px, 100vw - 64px);
-  max-height: calc(100dvh - 120px - env(safe-area-inset-top, 0px));
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid #405470;
-  border-radius: 20px;
-  padding: 18px;
-  box-shadow: 0 18px 55px #0008, inset 0 1px #fff1;
-  background: linear-gradient(145deg, #18273d, #0d1421 90%);
-  font-size: 13px;
-  line-height: 1.5;
-  font-weight: 400;
-  letter-spacing: 0;
-  -webkit-font-smoothing: antialiased;
-}
-#island.compact .club-pop { top: calc(50% + var(--compact-h) / 2 + 9px); }
-.club-pop-title { display: block; font-size: 16px; font-weight: 550; letter-spacing: -.016em; margin-bottom: 9px; }
-.club-pop dl {
-  margin: 0 0 9px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 3px 8px;
-  padding-block: 8px;
-  border-bottom: 1px solid #adcfff1c;
-}
-.club-pop dt { color: #bdd0e7; }
-.club-pop dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
-.club-pop .club-online dd { white-space: nowrap; }
-.club-pop .club-online.is-online dd { color: #7deac0; }
-.club-pop .club-online.is-online dd::before {
-  content: "";
-  display: inline-block;
-  vertical-align: 2px;
-  margin-right: 7px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #54deaa;
-}
-.club-pop .club-link { font-weight: 500; letter-spacing: 0; }
-@media (max-width: 345px) {
-  .club-pop { padding: 14px; font-size: 12px; }
-}
-@media(min-width: 1181px) and (max-width: 1310px) {
-  #island:has(.club-brand) .main-nav a { padding-inline: 12px; }
-}
-@media(min-width: 1181px) {
-  #island.compact:has(.club-brand) .main-nav a { padding-inline: 12px; }
-}
-@media(max-width: 979px) {
-  #island .club-brand { margin-right: auto; }
-}
 @media(max-width: 760px) {
   .club-trigger { width: 37px; height: 37px; border-radius: 12px; }
-  .club-indicator { gap: 4px; }
-}
-@media (max-width: 480px), (min-width: 980px) and (max-width: 1040px) {
-  .club-indicator { min-width: 64px; gap: 3px; }
-  .club-indicator .club-icon { display: none; }
-}
-@media (min-width: 980px) and (max-width: 1040px) {
-  #island.compact:has(.club-brand) .main-nav a { padding-inline: 7px; }
-}
-@media(max-width: 438px) {
-  #island:has(.club-brand) { --compact-w: calc(100% - 32px); }
-  #island .header-actions:has(.club-trigger) { gap: 5px !important; }
-  #island .site-controls .control-btn { min-width: 27px !important; padding: 3px !important; }
-  #island .site-controls .currency-toggle { gap: 1px; padding-inline: 3px; }
 }
 @media(max-width: 365px) {
-  #island:has(.club-brand) { --compact-w: calc(100% - 20px); }
-  #island:has(.club-brand) :is(.header-tree,.island-menu,.club-trigger) {
-    width: 32px;
-    height: 35px;
-    border-radius: 10px;
-  }
-  #island:has(.club-brand) .holiday-gift { flex-basis: 32px; }
-  #island .site-controls .control-btn { min-width: 24px !important; }
-  #island .header-actions:has(.club-trigger) { gap: 3px !important; }
-  #island .currency-toggle .chev { display: none; }
+  .club-trigger { width: 32px; height: 35px; border-radius: 10px; }
 }
 
 /* The modal is in the top layer; existing cart, dropdown and mobile dock z-indices stay intact. */
 html:has(#clubAccount[open]) { overflow: hidden; }
-#clubAccount [hidden], .club-pop[hidden] { display: none !important; }
+#clubAccount [hidden] { display: none !important; }
 #clubAccount {
   position: fixed;
   inset: 0;
@@ -438,6 +322,6 @@ html:has(#clubAccount[open]) { overflow: hidden; }
   .club-login, .club-summary { padding: 16px; }
 }
 @media(prefers-reduced-motion: no-preference) {
-  #clubAccount[open], .club-pop:not([hidden]) { animation: club-enter .17s ease-out; }
+  #clubAccount[open] { animation: club-enter .17s ease-out; }
   @keyframes club-enter { from { opacity: 0; transform: translateY(7px); } }
 }

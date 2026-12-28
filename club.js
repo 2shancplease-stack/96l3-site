@@ -1,9 +1,9 @@
 // The public counter is anonymous. Order history is fetched only inside the account dialog.
 (() => {
   const island = document.getElementById("island");
-  const logo = island?.querySelector(".logo");
+  const discord = island?.querySelector(".nav-discord");
   const bag = document.getElementById("bag");
-  if (!logo || !bag) return;
+  if (!island || !bag) return;
   const english = () => document.documentElement.lang === "en";
   const t = (ru, en) => english() ? en : ru;
   const locale = () => t("ru-RU", "en-US");
@@ -27,7 +27,6 @@
     account: "M20 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
     close: "M6 6 18 18 M6 18 18 6",
     arrow: "M6 18 18 6 M6 6h12v12",
-    chevron: "m6 9 6 6 6-6",
     refresh: "M20 4v6h-6 M20 10a8.3 8.3 0 1 0-.8 6",
     copy: "M9 9h12v12H9z M15 5V3H3v12h2",
     back: "M4 10h10a6 6 0 0 1 0 12h-2 M9 5l-5 5 5 5",
@@ -84,61 +83,35 @@
     ? t("Слишком много попыток. Попробуй чуть позже.", "Too many attempts. Please try again later.")
     : t("Нет связи с ботом. Попробуй ещё раз.", "Couldn’t reach the bot. Please try again.");
 
-  // Keep the indicator under the wordmark even as the navigation contracts.
-  const brand = element("div", "club-brand");
-  const statusLabel = element("span");
-  const indicator = button("club-indicator", statusLabel, () => toggleStatus(pop.hidden));
-  indicator.append(icon("chevron"));
-  const pop = element("div", "club-pop");
-  const statusDetails = element("div");
-  const contact = link("", invite);
-  pop.append(statusDetails, contact);
-  pop.hidden = true;
-  pop.id = "clubStatus";
-  indicator.setAttribute("aria-expanded", "false");
-  indicator.setAttribute("aria-controls", pop.id);
-  logo.before(brand);
-  brand.append(logo, indicator, pop);
+  // Keep the invite usable before the public count loads and on network errors.
+  const presence = discord?.querySelector(".discord-presence");
   let discordOnline = null, checking = false, checkedAt = 0;
-  function renderStatus() {
-    const title = t("Статус магазина", "Store status");
-    const number = discordOnline == null ? "—" : discordOnline.toLocaleString(locale());
-    const active = discordOnline > 0;
-    const online = t("Онлайн в Discord", "Online on Discord");
-    indicator.classList.toggle("is-online", active);
-    statusLabel.textContent = number + t(" онлайн", " online");
-    indicator.title = online + " · " + number;
-    indicator.setAttribute("aria-label", indicator.title + ". " + title);
-    if (pop.hidden) return;
-    statusDetails.replaceChildren(
-      element("strong", "club-pop-title", title),
-      element("dl", active ? "club-online is-online" : "club-online",
-        element("dt", "", online), element("dd", "", number))
-    );
-  }
-  function toggleStatus(open) {
-    pop.hidden = !open;
-    indicator.setAttribute("aria-expanded", String(open));
-    if (open) { renderStatus(); checkStatus(); }
+  function showPresence() {
+    if (!presence) return;
+    const known = discordOnline !== null;
+    const number = known ? discordOnline.toLocaleString(locale()) : "";
+    const label = known ? number + t(" онлайн в Discord", " online on Discord") : t("Открыть Discord", "Open Discord");
+    const display = discordOnline >= 100000
+      ? (discordOnline / 1000).toLocaleString(locale(), { maximumFractionDigits: 0 }) + "K"
+      : number;
+    presence.querySelector("b").textContent = display;
+    presence.querySelector("span").textContent = t("онлайн", "online");
+    presence.hidden = !known;
+    discord.classList.toggle("has-presence", known);
+    discord.classList.toggle("is-online", discordOnline > 0);
+    discord.title = label;
+    discord.setAttribute("aria-label", label);
   }
   async function checkStatus() {
-    if (document.hidden || checking || Date.now() - checkedAt < (discordOnline == null ? 10000 : 55000)) return;
+    if (!presence || document.hidden || checking || Date.now() - checkedAt < (discordOnline == null ? 10000 : 55000)) return;
     checking = true;
     checkedAt = Date.now();
     try {
       const count = (await api("status"))?.discordOnline;
       discordOnline = Number.isSafeInteger(count) && count >= 0 ? count : null;
     } catch { discordOnline = null; }
-    finally { checking = false; renderStatus(); }
+    finally { checking = false; showPresence(); }
   }
-  for (const event of ["pointerdown", "focusin"]) {
-    document.addEventListener(event, (e) => {
-      if (!pop.hidden && !indicator.contains(e.target) && !pop.contains(e.target)) toggleStatus(false);
-    });
-  }
-  document.addEventListener("keydown", (e) => {
-    if (!pop.hidden && e.key === "Escape") { toggleStatus(false); indicator.focus(); }
-  });
   setInterval(checkStatus, 60000);
   document.addEventListener("visibilitychange", checkStatus);
 
@@ -158,11 +131,10 @@
   function translate() {
     const title = t("Личный кабинет", "My account");
     heading.textContent = title;
-    contact.replaceChildren(t("Спросить в Discord", "Ask on Discord"), icon("arrow"));
     trigger.setAttribute("aria-label", title);
     trigger.title = title;
     close.setAttribute("aria-label", t("Закрыть", "Close"));
-    renderStatus();
+    showPresence();
   }
   new MutationObserver(translate).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
 
@@ -183,7 +155,6 @@
   function loginForCart() {
     if (cartLogin || dialog.open || !document.getElementById("cartPanel")?.open)
       return Promise.reject(signedOut());
-    toggleStatus(false);
     dialog.showModal();
     return new Promise((resolve, reject) => {
       cartLogin = { resolve, reject };
@@ -488,7 +459,6 @@
   }
   function openAccount() {
     if (dialog.open) return;
-    toggleStatus(false);
     dialog.showModal();
     loadAccount();
   }
@@ -505,7 +475,6 @@
     if (location.hash === "#account") history.replaceState(history.state, "", location.pathname + location.search);
   });
   window.addEventListener("hashchange", () => {
-    toggleStatus(false);
     if (location.hash === "#account") openAccount();
     else if (dialog.open) dialog.close();
   });
