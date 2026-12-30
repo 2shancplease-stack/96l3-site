@@ -131,6 +131,17 @@
       ? t("Разовое использование или бессрочная лицензия.", "Choose one use or a lifetime license.")
       : t("Временная лицензия на 1, 3, 7 или 30 дней.", "Temporary access for 1, 3, 7 or 30 days.");
   }
+  function licenseSupport(g) {
+    if (g.family !== "temp") return "";
+    const check = `<svg viewBox="0 0 20 20" role="img" aria-label="${t("Поддерживается", "Supported")}">
+      <circle cx="10" cy="10" r="10" fill="currentColor"/>
+      <path d="M5.5 10.1 8.6 13.2 14.6 7" fill="none" stroke="#092921" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+    return `<div class="license-support">
+      <span>TPM 2.0 ${check}</span>
+      <span>Secure Boot ${check}</span>
+    </div>`;
+  }
   function licenseTile(family) {
     const g = products[picked[family]];
     return `<article class="license-tile" data-family="${family}" style="--ink:${g.color}">
@@ -138,6 +149,7 @@
         <a class="license-copy" href="#/pack/${g.id}">
           <h3>${family === 'perm' ? 'PERM' : 'TEMP'}<br><em>SPOOFER</em></h3>
           <p>${licenseSummary(g)}</p>
+          ${licenseSupport(g)}
         </a>
         <div class="license-illustration">
           <a class="license-art-link" href="#/pack/${g.id}" tabindex="-1" aria-hidden="true">${ticket(g,false)}</a>
@@ -164,6 +176,7 @@
      <div class="details">
       <h1 tabindex="-1">${g.name}</h1>
       <p>${note}</p>
+      ${licenseSupport(g)}
       <h2>${perm ? t("Тип лицензии","License type") : t("Срок доступа","Access period")}</h2>
       ${licenseOptions(g,true)}
       <div class="product-row">${amount(g)}${cta(g)}</div>

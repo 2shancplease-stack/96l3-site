@@ -47,6 +47,19 @@
 }
 .license-intro h3 em {font-style:normal;color:var(--rim)}
 .license-copy {min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.license-support {
+  display:grid;
+  width:max-content;
+  gap:6px;
+  margin-top:12px;
+  color:#f3f5ff;
+  font-size:clamp(13px,1.05vw,16px);
+  font-weight:650;
+  line-height:1.3;
+  letter-spacing:-.015em;
+}
+.license-support > span {display:flex;align-items:center;justify-content:space-between;gap:10px}
+.license-support svg {width:1.1em;height:1.1em;color:#56e6a3}
 .license-tile .offer-tag {align-self:flex-start;margin-bottom:10px}
 .license-options {
   display:grid;
