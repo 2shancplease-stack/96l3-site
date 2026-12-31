@@ -16,7 +16,94 @@
         : "pc"),
   );
   // Transcribed from the supplied Discord messages. Keep ranges as written.
+  // Date, author, pack, quote, optional FPS, hardware and Discord metadata.
+  // Month only if the day is cropped. IDs stay strings to preserve leading zeroes.
   const quotes = [
+    [
+      "31.12", "machine?", "Bass Boost",
+      "по быстренькому сделали все, пацаны вообще отличные, ни первый раз беру у них какую-то опцию, все четенько!",
+      null, null, { id: "708608" },
+    ],
+    [
+      "29.12", "#suicide2rue", "Bass Boost",
+      "изи триплы с красивым звуком залетают…",
+      null, null, { id: "554521" },
+    ],
+    [
+      "28.12", "xrenao", "Opti Pack PLUS",
+      "все клево , но его плавило советую",
+      "40 → 70+", "Ryzen 5 3600 · RX 6500 XT · 16 GB", { id: "778780" },
+    ],
+    [
+      "26.12", "Imposter", "Perm Swoofer",
+      "Отыграл 5 часов в робране всё работает, не банит",
+      null, null, { id: "567102", plan: "permone" },
+    ],
+    [
+      "25.12", "pashoktixii", "Optimization Pack",
+      "круто",
+      "70–150", "i7-10700F · RTX 5060 · 16 GB DDR4", { id: "044146" },
+    ],
+    [
+      "24.12", "milorx", "Perm Swoofer",
+      "У спуфера удобный интерфейс поддержка помогла во всём разобраться,пока 5 часов без бана.Всё гуд",
+      null, null, { id: "166649", plan: "permone" },
+    ],
+    [
+      "23.12", "Фалленангел", "Perm Swoofer",
+      "ахуенно все советую к покупке сеанс 3 часа в робране досихпор бана нет",
+      null, null, { id: "548522", plan: "permone" },
+    ],
+    [
+      "23.12", "мео", "Perm Swoofer",
+      "хороший спуфер, не банит в роб ране",
+      null, null, { id: "574447", plan: "permone" },
+    ],
+    [
+      "23.12", "Balik", "Perm Swoofer",
+      "спуф ворк спс пацанам",
+      null, null, { id: "140328", plan: "permone" },
+    ],
+    [
+      "22.12", "stacy", "Bass Boost",
+      "5 звезд все четко…",
+      null, null, { id: "551144" },
+    ],
+    [
+      "21.12", "most wanted", "Ultra Pack",
+      "заебись",
+      "170–300+", "Ryzen 7 7800X3D · RTX 4080 Super · 32 GB", { id: "470835" },
+    ],
+    [
+      "12", "SA Herman Curry 353319", "Perm Swoofer",
+      "Спуфнуло в робране и расте",
+      null, null, { id: "431481", plan: "permone" },
+    ],
+    [
+      "18.12", "SA Herman Curry 353319", "Bass Boost",
+      "Очень качественный звук рай для ушей",
+      null, null, { id: "391500" },
+    ],
+    [
+      "18.12", "SA Herman Curry 353319", "Ultra Pack",
+      "приятный типочек сделал все быстро и без сноса винды +rep",
+      "70–120", "i5-12400F · RTX 5060 · 16 GB", { id: "476206" },
+    ],
+    [
+      "13.12", "HeLdY", "Perm Swoofer",
+      "Хороший спуфер для раста, играю 3 день и все четко",
+      null, null, { id: "302402", plan: "permone" },
+    ],
+    [
+      "13.12", "skank", "Opti Pack PLUS",
+      "ахуительно и быстро !!",
+      "130 → 180", "Ryzen 5 5600 · RTX 4060 · 32 GB", { id: "071946", gain: "+38,5%" },
+    ],
+    [
+      "12.12", "qwe", "Ultra Pack",
+      "Все очень быстро и чотко реально советую долго ломал голову как повысить фпс в расте и наконец-то нашел себе решение покупайте не пожалеете",
+      "110–180", "Ryzen 7 8700F · RTX 5060 Ti · 32 GB DDR5", { id: "391315" },
+    ],
     [
       "09.12",
       "smurf",
@@ -116,9 +203,11 @@
     if (txt != null) item.textContent = txt;
     return item;
   }
-  const recent = quotes.map(([date, name, pack, quote, fps, hardware]) => {
+  const recent = quotes.map(([date, name, pack, quote, fps, hardware, meta = {}]) => {
     const card = el("article", "review-card screenshot-review");
-    card.dataset.kind = fps ? "pc" : "perm";
+    card.dataset.kind = pack === "Bass Boost" ? "bass" : pack.startsWith("Perm ") ? "perm" : "pc";
+    if (meta.id) card.dataset.reviewId = meta.id;
+    if (meta.plan) card.dataset.plan = meta.plan;
     const top = el("div", "review-head"),
       who = el("div", "");
     const nick = el(
@@ -142,6 +231,7 @@
     if (fps) {
       const result = el("div", "review-result");
       result.append(el("strong", "", fps + " FPS"));
+      if (meta.gain) result.dataset.gain = meta.gain;
       if (hardware) result.append(el("span", "", hardware));
       if (date === "22.11")
         result.append(
@@ -161,11 +251,12 @@
     ["all", "Все", "All"],
     ["pc", "Оптимизация", "PC tuning"],
     ["perm", "Perm Spoofer", "Perm Spoofer"],
+    ["bass", "Bass Boost", "Bass Boost"],
     ["sens", "Sens Pack", "Sens Pack"],
   ];
   let selected = "all",
     list = false,
-    index = 2,
+    index = 0,
     poolView = pool,
     stopped = reduced.matches;
   let visible = false,
@@ -184,16 +275,10 @@
     const label = card
       .querySelector(".review-head small")
       .textContent.toLowerCase();
-    const key =
-      type === "perm"
-        ? "perm"
-        : type === "sens"
-          ? "sens"
-          : label.includes("ultra")
-            ? "ultra"
-            : label.includes("plus")
-              ? "plus"
-              : "standard";
+    const key = type !== "pc" ? type
+      : label.includes("ultra") ? "ultra"
+      : label.includes("plus") ? "plus"
+      : "standard";
     const ink = key === "perm" ? "#65d8ff" : window.SHOP.products[key].color;
     card.style.setProperty("--review-ink", ink);
     const icon = el("div", "review-emblem");
@@ -214,7 +299,7 @@
           el("span", "initial", before),
           el("i", "flow", "→"),
           el("b", "final", after),
-          el("small", "metric-unit", "FPS"),
+          el("small", "metric-unit", result.dataset.gain ? " FPS · " + result.dataset.gain : "FPS"),
         );
       card.append(result);
     }
@@ -598,7 +683,7 @@
       button.onclick = () => {
         matcher.close();
         selected = key;
-        index = key === "all" ? 2 : 0;
+        index = 0;
         render();
         controls
           .querySelector("[aria-pressed=true]")
@@ -616,6 +701,11 @@
     for (const item of recent) {
       const nick = item.querySelector(".anonymous"),
         steady = item.querySelector(".steady");
+      if (item.dataset.plan === "permone") {
+        item.querySelector(".review-head small").textContent = t(
+          "PERM SWOOFER · 1 ИСПОЛЬЗОВАНИЕ", "PERM SWOOFER · SINGLE USE",
+        );
+      }
       if (nick) nick.textContent = t("Клиент 96L3", "96L3 customer");
       if (steady)
         steady.textContent = t(

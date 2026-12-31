@@ -52,9 +52,12 @@
   window.renderProductReviews = (container, id) => {
     if (!container) return;
     const key = group(id);
-    const matches = cards.filter((card) =>
-      aliases.get(text(card, ".review-head small").toUpperCase()) === key && text(card, ".quote"),
-    );
+    const matches = cards.filter((card) => {
+      if (!text(card, ".quote")) return false;
+      // A review with an explicit plan belongs to that plan only.
+      if (card.dataset.plan) return card.dataset.plan === id;
+      return aliases.get(text(card, ".review-head small").toUpperCase()) === key;
+    });
     const section = make("section", "product-reviews");
     const heading = make("div", "pr-heading");
     const title = make("h2", "", t("Отзывы из Discord", "Discord reviews"));

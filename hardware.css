@@ -257,6 +257,9 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+  #reviews .review-bar #reviewControls button:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
   #reviews .review-bar #reviewControls button {
     white-space: nowrap;
     padding-inline: 4px;
