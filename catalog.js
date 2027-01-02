@@ -113,7 +113,6 @@
   for (const [family, id, label, labelEn, price, link] of [
     ["perm","permone","1 использование","Single use",1999,6466594],
     ["perm","permlife","Навсегда","Lifetime",11999,6466596],
-    ["temp","temp1","1 день","1 day",249,6466576],
     ["temp","temp3","3 дня","3 days",599,6466581],
     ["temp","temp7","7 дней","7 days",1399,6466582],
     ["temp","temp30","30 дней","30 days",2999,6466587],

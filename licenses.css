@@ -63,11 +63,11 @@
 .license-tile .offer-tag {align-self:flex-start;margin-bottom:10px}
 .license-options {
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
   gap:8px;
   margin-bottom:18px;
 }
-[data-family="temp"] .license-options { grid-template-columns:repeat(4,minmax(0,1fr)) }
 :is(#newStore,#packPage) .license-options > :is(button,a) {
   display:flex;
   flex-direction:column;
@@ -146,7 +146,6 @@
   .license-actions {gap:8px}
 }
 @media(max-width:490px), (min-width:761px) and (max-width:970px) {
-  [data-family="temp"] .license-options {grid-template-columns:repeat(2,minmax(0,1fr))}
   :is(#newStore,#packPage) .license-options > :is(button,a) {padding:10px;min-height:60px;gap:4px}
 }
 @media(max-width:490px) {
@@ -154,6 +153,8 @@
 }
 @media(max-width:380px) {
   .license-tile {padding:14px}
+  :is(#newStore,#packPage) [data-family="temp"] .license-options > :is(button,a) {padding-inline:6px}
+  [data-family="temp"] .license-options b {font-size:15px}
   #newStore .license-intro h3 {font-size:23px}
   .license-actions {grid-template-columns:1fr 1.14fr}
   #newStore .license-actions :is(.detail-link,.hot) {padding:8px 4px;font-size:12px!important}

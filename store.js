@@ -19,7 +19,17 @@
       return {};
     }
   };
-  let cache = read(storage),
+  // An old cart can include a discontinued day pass. Never replace a
+  // customer's selection with a more expensive plan without their input.
+  function readCart() {
+    const saved = read(storage);
+    if (Array.isArray(saved.ids) && saved.ids.includes("temp1")) {
+      saved.ids = saved.ids.filter(id => id !== "temp1");
+      saveSiteSetting(storage, JSON.stringify(saved));
+    }
+    return saved;
+  }
+  let cache = readCart(),
     ids = readable(cache.ids) ? cache.ids : [],
     promo = cache.promo === "WINTER" ? "WINTER" : "";
   let category = "all",
@@ -129,7 +139,7 @@
   function licenseSummary(g) {
     return g.family === "perm"
       ? t("Разовое использование или бессрочная лицензия.", "Choose one use or a lifetime license.")
-      : t("Временная лицензия на 1, 3, 7 или 30 дней.", "Temporary access for 1, 3, 7 or 30 days.");
+      : t("Временная лицензия на 3, 7 или 30 дней.", "Temporary access for 3, 7 or 30 days.");
   }
   function licenseSupport(g) {
     if (g.family !== "temp") return "";
@@ -261,7 +271,7 @@
   }
   const currentItem = () => {
     const key = location.hash.match(/^#\/pack\/([a-z0-9]+)$/)?.[1];
-    const id = key === "perm" ? "permone" : key === "temp" ? "temp1" : key;
+    const id = key === "perm" ? licenses.perm[0] : key === "temp" ? licenses.temp[0] : key;
     return Object.hasOwn(products, id) ? products[id] : null;
   };
   const saturation = window.saturationPanel(art, t);
@@ -477,6 +487,8 @@
     true,
   );
   function navigate(e) {
+    if (location.hash === "#/pack/temp1")
+      history.replaceState(history.state, "", "#/pack/" + licenses.temp[0]);
     packMotion.stop();
     packMotion.before?.();
     dismiss();
@@ -903,7 +915,7 @@
     dismiss();
     pendingTier = null;
     mode = "cart";
-    cache = read(storage);
+    cache = readCart();
     ids = readable(cache.ids) ? cache.ids : [];
     syncLicenses();
     access = ids.includes("lifetime") ? "lifetime" : "graphics";

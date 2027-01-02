@@ -14,9 +14,7 @@
   ]);
   const group = (id) => {
     if (id === "lifetime") return "graphics";
-    if (id === "permone" || id === "permlife") return "perm";
-    if (["temp1", "temp3", "temp7", "temp30"].includes(id)) return "temp";
-    return id;
+    return window.SHOP.products[id]?.family || id;
   };
   const t = (ru, en) => document.documentElement.lang === "en" ? en : ru;
   const text = (node, selector) => node.querySelector(selector)?.textContent.trim() || "";
